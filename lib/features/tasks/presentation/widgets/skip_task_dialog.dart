@@ -3,18 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:corelog/features/tasks/domain/entities/task_skip_reason.dart';
 
 class SkipTaskDialogResult {
-  const SkipTaskDialogResult({
-    required this.reason,
-    this.note,
-  });
+  const SkipTaskDialogResult({required this.reason, this.note});
 
   final TaskSkipReason reason;
   final String? note;
 }
 
-Future<SkipTaskDialogResult?> showSkipTaskDialog(
-  BuildContext context,
-) {
+Future<SkipTaskDialogResult?> showSkipTaskDialog(BuildContext context) {
   return showDialog<SkipTaskDialogResult>(
     context: context,
     builder: (_) => const _SkipTaskDialog(),
@@ -77,7 +72,7 @@ class _SkipTaskDialogState extends State<_SkipTaskDialog> {
                 ],
               ),
             ),
-                        const SizedBox(height: 8),
+            const SizedBox(height: 8),
             TextField(
               controller: _noteController,
               maxLines: 3,

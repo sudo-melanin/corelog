@@ -27,7 +27,9 @@ void main() {
     test('fromData converts Drift project row into ProjectModel', () async {
       final now = DateTime(2026, 1, 1);
 
-      await database.into(database.projects).insert(
+      await database
+          .into(database.projects)
+          .insert(
             ProjectsCompanion.insert(
               name: 'CoreLog',
               description: const Value('Productivity app'),
@@ -77,7 +79,9 @@ void main() {
       final dueDate = DateTime(2026, 1, 10);
       final completedAt = DateTime(2026, 1, 11);
 
-      await database.into(database.tasks).insert(
+      await database
+          .into(database.tasks)
+          .insert(
             TasksCompanion.insert(
               activityId: const Value(1),
               title: 'Build Task Model',
@@ -104,10 +108,7 @@ void main() {
       expect(model.dueDate, dueDate);
       expect(model.completedAt, completedAt);
       expect(model.skippedAt, DateTime(2026, 1, 12, 14));
-      expect(
-        model.skipReason,
-        TaskSkipReason.higherPriorityCameUp,
-      );
+      expect(model.skipReason, TaskSkipReason.higherPriorityCameUp);
       expect(model.skipNote, 'Urgent work came up');
       expect(model.createdAt, createdAt);
       expect(model.updatedAt, updatedAt);
@@ -132,7 +133,7 @@ void main() {
         skippedAt: DateTime(2026, 1, 12, 14),
         skipReason: TaskSkipReason.higherPriorityCameUp,
         skipNote: 'Urgent work came up',
-              );
+      );
 
       final companion = model.toCompanion();
 
@@ -142,21 +143,11 @@ void main() {
       expect(companion.status.value, 'completed');
       expect(companion.dueDate.value, dueDate);
       expect(companion.completedAt.value, completedAt);
-      expect(
-        companion.skippedAt.value,
-        DateTime(2026, 1, 12, 14),
-      );
-      expect(
-        companion.skipReason.value,
-        'higherPriorityCameUp',
-      );
-      expect(
-        companion.skipNote.value,
-        'Urgent work came up',
-      );
+      expect(companion.skippedAt.value, DateTime(2026, 1, 12, 14));
+      expect(companion.skipReason.value, 'higherPriorityCameUp');
+      expect(companion.skipNote.value, 'Urgent work came up');
       expect(companion.createdAt.value, createdAt);
       expect(companion.updatedAt.value, updatedAt);
-
     });
 
     test('toCompanion preserves nullable task fields', () {
@@ -188,7 +179,9 @@ void main() {
       final updatedAt = DateTime(2026, 1, 2);
       final targetTime = DateTime(2026, 1, 1, 7, 30);
 
-      await database.into(database.habits).insert(
+      await database
+          .into(database.habits)
+          .insert(
             HabitsCompanion.insert(
               activityId: const Value(1),
               name: 'Morning planning',
@@ -276,7 +269,9 @@ void main() {
         final completedAt = DateTime(2026, 1, 5, 8);
         final createdAt = DateTime(2026, 1, 1);
 
-        await database.into(database.habitOccurrences).insert(
+        await database
+            .into(database.habitOccurrences)
+            .insert(
               HabitOccurrencesCompanion.insert(
                 habitId: 1,
                 scheduledDate: scheduledDate,
@@ -286,8 +281,9 @@ void main() {
               ),
             );
 
-        final data =
-            await database.select(database.habitOccurrences).getSingle();
+        final data = await database
+            .select(database.habitOccurrences)
+            .getSingle();
         final model = HabitOccurrenceModel.fromData(data);
 
         expect(model.id, data.id);
@@ -299,30 +295,27 @@ void main() {
       },
     );
 
-    test(
-      'toCompanion converts HabitOccurrenceModel into Drift companion',
-      () {
-        final scheduledDate = DateTime(2026, 1, 5);
-        final completedAt = DateTime(2026, 1, 5, 8);
-        final createdAt = DateTime(2026, 1, 1);
+    test('toCompanion converts HabitOccurrenceModel into Drift companion', () {
+      final scheduledDate = DateTime(2026, 1, 5);
+      final completedAt = DateTime(2026, 1, 5, 8);
+      final createdAt = DateTime(2026, 1, 1);
 
-        final model = HabitOccurrenceModel(
-          id: 1,
-          habitId: 2,
-          scheduledDate: scheduledDate,
-          completedAt: completedAt,
-          status: HabitOccurrenceStatus.skipped,
-          createdAt: createdAt,
-        );
+      final model = HabitOccurrenceModel(
+        id: 1,
+        habitId: 2,
+        scheduledDate: scheduledDate,
+        completedAt: completedAt,
+        status: HabitOccurrenceStatus.skipped,
+        createdAt: createdAt,
+      );
 
-        final companion = model.toCompanion();
+      final companion = model.toCompanion();
 
-        expect(companion.habitId.value, 2);
-        expect(companion.scheduledDate.value, scheduledDate);
-        expect(companion.completedAt.value, completedAt);
-        expect(companion.status.value, 'skipped');
-        expect(companion.createdAt.value, createdAt);
-      },
-    );
+      expect(companion.habitId.value, 2);
+      expect(companion.scheduledDate.value, scheduledDate);
+      expect(companion.completedAt.value, completedAt);
+      expect(companion.status.value, 'skipped');
+      expect(companion.createdAt.value, createdAt);
+    });
   });
 }

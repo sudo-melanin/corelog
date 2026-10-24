@@ -31,21 +31,18 @@ class TaskTimeFormatter {
     return '${minutes}m';
   }
 
-  static String startDeviation(
-  DateTime plannedStart,
-  DateTime actualStart,
-) {
-  final difference = actualStart.difference(plannedStart);
+  static String startDeviation(DateTime plannedStart, DateTime actualStart) {
+    final difference = actualStart.difference(plannedStart);
 
-  if (difference == Duration.zero) {
-    return 'On time';
+    if (difference == Duration.zero) {
+      return 'On time';
+    }
+
+    final absoluteDifference = difference.abs();
+    final formattedDuration = duration(absoluteDifference);
+
+    return difference.isNegative
+        ? '$formattedDuration early'
+        : '$formattedDuration late';
   }
-
-  final absoluteDifference = difference.abs();
-  final formattedDuration = duration(absoluteDifference);
-
-  return difference.isNegative
-      ? '$formattedDuration early'
-      : '$formattedDuration late';
-}
 }

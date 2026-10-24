@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:corelog/core/database/database.dart' hide Task, TaskExecutionSession;
+import 'package:corelog/core/database/database.dart'
+    hide Task, TaskExecutionSession;
 import 'package:corelog/features/tasks/data/repositories/task_repository_impl.dart';
 import 'package:corelog/features/tasks/domain/repositories/task_repository.dart';
 import 'package:corelog/features/tasks/domain/entities/task.dart';
@@ -19,12 +20,11 @@ final taskRepositoryProvider = Provider<TaskRepository>((ref) {
 
 final completeTaskProvider = Provider<CompleteTask>((ref) {
   final taskRepository = ref.watch(taskRepositoryProvider);
-  final sessionRepository =
-      ref.watch(taskExecutionSessionRepositoryProvider);
-  final historyRepository =
-      ref.watch(activityHistoryRepositoryProvider);
-  final calculateActualDuration =
-      ref.watch(calculateTaskActualDurationProvider);
+  final sessionRepository = ref.watch(taskExecutionSessionRepositoryProvider);
+  final historyRepository = ref.watch(activityHistoryRepositoryProvider);
+  final calculateActualDuration = ref.watch(
+    calculateTaskActualDurationProvider,
+  );
 
   return CompleteTask(
     taskRepository: taskRepository,
@@ -36,26 +36,19 @@ final completeTaskProvider = Provider<CompleteTask>((ref) {
 
 final taskExecutionSessionRepositoryProvider =
     Provider<TaskExecutionSessionRepository>((ref) {
-  final database = ref.watch(databaseProvider);
+      final database = ref.watch(databaseProvider);
 
-  return TaskExecutionSessionRepositoryImpl(database);
-});
+      return TaskExecutionSessionRepositoryImpl(database);
+    });
 
-final taskExecutionSessionsProvider =
-    FutureProvider.autoDispose.family<List<TaskExecutionSession>, int>(
-  (ref, taskId) async {
-    final repository = ref.watch(
-      taskExecutionSessionRepositoryProvider,
-    );
+final taskExecutionSessionsProvider = FutureProvider.autoDispose
+    .family<List<TaskExecutionSession>, int>((ref, taskId) async {
+      final repository = ref.watch(taskExecutionSessionRepositoryProvider);
 
-    final result = await repository.getSessionsByTask(taskId);
+      final result = await repository.getSessionsByTask(taskId);
 
-    return result.fold(
-      (failure) => throw failure,
-      (sessions) => sessions,
-    );
-  },
-);
+      return result.fold((failure) => throw failure, (sessions) => sessions);
+    });
 
 final reopenTaskProvider = Provider<ReopenTask>((ref) {
   final repository = ref.watch(taskRepositoryProvider);
@@ -66,17 +59,13 @@ final reopenTaskProvider = Provider<ReopenTask>((ref) {
 final skipTaskProvider = Provider<SkipTask>((ref) {
   return SkipTask(
     taskRepository: ref.watch(taskRepositoryProvider),
-    historyRepository: ref.watch(
-      activityHistoryRepositoryProvider,
-    ),
+    historyRepository: ref.watch(activityHistoryRepositoryProvider),
   );
 });
 
 final startTaskProvider = Provider<StartTask>((ref) {
   final taskRepository = ref.watch(taskRepositoryProvider);
-  final sessionRepository = ref.watch(
-    taskExecutionSessionRepositoryProvider,
-  );
+  final sessionRepository = ref.watch(taskExecutionSessionRepositoryProvider);
 
   return StartTask(
     taskRepository: taskRepository,
@@ -86,9 +75,7 @@ final startTaskProvider = Provider<StartTask>((ref) {
 
 final pauseTaskProvider = Provider<PauseTask>((ref) {
   final taskRepository = ref.watch(taskRepositoryProvider);
-  final sessionRepository = ref.watch(
-    taskExecutionSessionRepositoryProvider,
-  );
+  final sessionRepository = ref.watch(taskExecutionSessionRepositoryProvider);
 
   return PauseTask(
     taskRepository: taskRepository,
@@ -98,9 +85,7 @@ final pauseTaskProvider = Provider<PauseTask>((ref) {
 
 final resumeTaskProvider = Provider<ResumeTask>((ref) {
   final taskRepository = ref.watch(taskRepositoryProvider);
-  final sessionRepository = ref.watch(
-    taskExecutionSessionRepositoryProvider,
-  );
+  final sessionRepository = ref.watch(taskExecutionSessionRepositoryProvider);
 
   return ResumeTask(
     taskRepository: taskRepository,
@@ -110,12 +95,13 @@ final resumeTaskProvider = Provider<ResumeTask>((ref) {
 
 final calculateTaskActualDurationProvider =
     Provider<CalculateTaskActualDuration>((ref) {
-  final repository = ref.watch(taskExecutionSessionRepositoryProvider);
-  return CalculateTaskActualDuration(repository);
-});
+      final repository = ref.watch(taskExecutionSessionRepositoryProvider);
+      return CalculateTaskActualDuration(repository);
+    });
 
-final activityHistoryRepositoryProvider =
-    Provider<ActivityHistoryRepository>((ref) {
+final activityHistoryRepositoryProvider = Provider<ActivityHistoryRepository>((
+  ref,
+) {
   final database = ref.watch(databaseProvider);
   return ActivityHistoryRepositoryImpl(database);
 });
@@ -126,17 +112,10 @@ final getTodayTasksProvider = Provider<GetTodayTasks>((ref) {
   return GetTodayTasks(repository);
 });
 
-final todayTasksProvider =
-    FutureProvider.autoDispose<List<Task>>((ref) async {
+final todayTasksProvider = FutureProvider.autoDispose<List<Task>>((ref) async {
   final getTodayTasks = ref.watch(getTodayTasksProvider);
 
   final result = await getTodayTasks(DateTime.now());
 
-  return result.fold(
-    (failure) => throw failure,
-    (tasks) => tasks,
-  );
-
-  
+  return result.fold((failure) => throw failure, (tasks) => tasks);
 });
-

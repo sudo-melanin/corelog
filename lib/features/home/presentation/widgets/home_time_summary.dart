@@ -7,10 +7,7 @@ import 'package:corelog/features/tasks/presentation/helpers/task_time_formatter.
 import 'dashboard_card.dart';
 
 class HomeTimeSummary extends StatelessWidget {
-  const HomeTimeSummary({
-    required this.dashboard,
-    super.key,
-  });
+  const HomeTimeSummary({required this.dashboard, super.key});
 
   final HomeDashboard dashboard;
 
@@ -57,24 +54,18 @@ class HomeTimeSummary extends StatelessWidget {
             Container(
               width: 8,
               height: 8,
-              decoration: BoxDecoration(
-                color: color,
-                shape: BoxShape.circle,
-              ),
+              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
             ),
             const SizedBox(width: AppSpacing.xs),
-            Text(
-              label,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
+            Text(label, style: Theme.of(context).textTheme.bodySmall),
           ],
         ),
         const SizedBox(height: AppSpacing.xs),
         Text(
           TaskTimeFormatter.duration(value),
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+          style: Theme.of(
+            context,
+          ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
         ),
       ],
     );

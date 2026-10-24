@@ -43,29 +43,23 @@ void main() {
 
       expect(result.isRight(), isTrue);
 
-      result.match(
-        (failure) => fail(failure.message),
-        (created) {
-          expect(created.id, isPositive);
-          expect(created.name, 'Morning Reading');
-          expect(created.description, 'Read for 30 minutes');
-          expect(created.weekdayMask, 31);
-          expect(created.targetTime, DateTime(2026, 1, 1, 7));
-          expect(created.isActive, isTrue);
-        },
-      );
+      result.match((failure) => fail(failure.message), (created) {
+        expect(created.id, isPositive);
+        expect(created.name, 'Morning Reading');
+        expect(created.description, 'Read for 30 minutes');
+        expect(created.weekdayMask, 31);
+        expect(created.targetTime, DateTime(2026, 1, 1, 7));
+        expect(created.isActive, isTrue);
+      });
 
       final fetched = await habitRepository.getHabitById(1);
 
       expect(fetched.isRight(), isTrue);
 
-      fetched.match(
-        (failure) => fail(failure.message),
-        (habit) {
-          expect(habit, isNotNull);
-          expect(habit!.name, 'Morning Reading');
-        },
-      );
+      fetched.match((failure) => fail(failure.message), (habit) {
+        expect(habit, isNotNull);
+        expect(habit!.name, 'Morning Reading');
+      });
     });
 
     test('gets all habits', () async {
@@ -97,19 +91,13 @@ void main() {
 
       expect(result.isRight(), isTrue);
 
-      result.match(
-        (failure) => fail(failure.message),
-        (habits) {
-          expect(habits, hasLength(2));
-          expect(
-            habits.map((habit) => habit.name),
-            containsAll([
-              'Morning Reading',
-              'Evening Review',
-            ]),
-          );
-        },
-      );
+      result.match((failure) => fail(failure.message), (habits) {
+        expect(habits, hasLength(2));
+        expect(
+          habits.map((habit) => habit.name),
+          containsAll(['Morning Reading', 'Evening Review']),
+        );
+      });
     });
 
     test('updates a habit', () async {
@@ -150,18 +138,15 @@ void main() {
 
       expect(result.isRight(), isTrue);
 
-      result.match(
-        (failure) => fail(failure.message),
-        (updated) {
-          expect(updated.id, created.id);
-          expect(updated.name, 'Morning Deep Reading');
-          expect(updated.description, 'Read for 60 minutes');
-          expect(updated.weekdayMask, 63);
-          expect(updated.targetTime, DateTime(2026, 1, 1, 6));
-          expect(updated.isActive, isFalse);
-          expect(updated.updatedAt, DateTime(2026, 1, 2, 10));
-        },
-      );
+      result.match((failure) => fail(failure.message), (updated) {
+        expect(updated.id, created.id);
+        expect(updated.name, 'Morning Deep Reading');
+        expect(updated.description, 'Read for 60 minutes');
+        expect(updated.weekdayMask, 63);
+        expect(updated.targetTime, DateTime(2026, 1, 1, 6));
+        expect(updated.isActive, isFalse);
+        expect(updated.updatedAt, DateTime(2026, 1, 2, 10));
+      });
     });
 
     test('deletes a habit', () async {
@@ -189,8 +174,7 @@ void main() {
 
       expect(deleteResult.isRight(), isTrue);
 
-      final fetchResult =
-          await habitRepository.getHabitById(created.id);
+      final fetchResult = await habitRepository.getHabitById(created.id);
 
       expect(fetchResult.isRight(), isTrue);
 
@@ -216,13 +200,10 @@ void main() {
 
       expect(result.isLeft(), isTrue);
 
-      result.match(
-        (failure) {
-          expect(failure, isA<DatabaseFailure>());
-          expect(failure.message, 'Habit not found.');
-        },
-        (_) => fail('Expected a failure.'),
-      );
+      result.match((failure) {
+        expect(failure, isA<DatabaseFailure>());
+        expect(failure.message, 'Habit not found.');
+      }, (_) => fail('Expected a failure.'));
     });
 
     test('returns failure when deleting a missing habit', () async {
@@ -230,13 +211,10 @@ void main() {
 
       expect(result.isLeft(), isTrue);
 
-      result.match(
-        (failure) {
-          expect(failure, isA<DatabaseFailure>());
-          expect(failure.message, 'Habit not found.');
-        },
-        (_) => fail('Expected a failure.'),
-      );
+      result.match((failure) {
+        expect(failure, isA<DatabaseFailure>());
+        expect(failure.message, 'Habit not found.');
+      }, (_) => fail('Expected a failure.'));
     });
   });
 
@@ -262,8 +240,7 @@ void main() {
         (created) => habit = created,
       );
 
-      final result =
-          await habitOccurrenceRepository.createOccurrence(
+      final result = await habitOccurrenceRepository.createOccurrence(
         HabitOccurrence(
           id: 0,
           habitId: habit.id,
@@ -275,16 +252,13 @@ void main() {
 
       expect(result.isRight(), isTrue);
 
-      result.match(
-        (failure) => fail(failure.message),
-        (created) {
-          expect(created.id, isPositive);
-          expect(created.habitId, habit.id);
-          expect(created.scheduledDate, DateTime(2026, 1, 2));
-          expect(created.status, HabitOccurrenceStatus.pending);
-          expect(created.completedAt, isNull);
-        },
-      );
+      result.match((failure) => fail(failure.message), (created) {
+        expect(created.id, isPositive);
+        expect(created.habitId, habit.id);
+        expect(created.scheduledDate, DateTime(2026, 1, 2));
+        expect(created.status, HabitOccurrenceStatus.pending);
+        expect(created.completedAt, isNull);
+      });
     });
 
     test('gets all occurrences', () async {
@@ -407,23 +381,21 @@ void main() {
         ),
       );
 
-      final result = await habitOccurrenceRepository
-          .getOccurrencesByHabit(firstHabit.id);
+      final result = await habitOccurrenceRepository.getOccurrencesByHabit(
+        firstHabit.id,
+      );
 
       expect(result.isRight(), isTrue);
 
-      result.match(
-        (failure) => fail(failure.message),
-        (occurrences) {
-          expect(occurrences, hasLength(2));
-          expect(
-            occurrences.every(
-              (occurrence) => occurrence.habitId == firstHabit.id,
-            ),
-            isTrue,
-          );
-        },
-      );
+      result.match((failure) => fail(failure.message), (occurrences) {
+        expect(occurrences, hasLength(2));
+        expect(
+          occurrences.every(
+            (occurrence) => occurrence.habitId == firstHabit.id,
+          ),
+          isTrue,
+        );
+      });
     });
 
     test('updates a habit occurrence', () async {
@@ -447,8 +419,7 @@ void main() {
         (created) => habit = created,
       );
 
-      final createdResult =
-          await habitOccurrenceRepository.createOccurrence(
+      final createdResult = await habitOccurrenceRepository.createOccurrence(
         HabitOccurrence(
           id: 0,
           habitId: habit.id,
@@ -467,8 +438,7 @@ void main() {
 
       final completedAt = DateTime(2026, 1, 2, 8);
 
-      final result =
-          await habitOccurrenceRepository.updateOccurrence(
+      final result = await habitOccurrenceRepository.updateOccurrence(
         HabitOccurrence(
           id: created.id,
           habitId: created.habitId,
@@ -481,14 +451,11 @@ void main() {
 
       expect(result.isRight(), isTrue);
 
-      result.match(
-        (failure) => fail(failure.message),
-        (updated) {
-          expect(updated.id, created.id);
-          expect(updated.status, HabitOccurrenceStatus.completed);
-          expect(updated.completedAt, completedAt);
-        },
-      );
+      result.match((failure) => fail(failure.message), (updated) {
+        expect(updated.id, created.id);
+        expect(updated.status, HabitOccurrenceStatus.completed);
+        expect(updated.completedAt, completedAt);
+      });
     });
 
     test('deletes a habit occurrence', () async {
@@ -512,8 +479,7 @@ void main() {
         (created) => habit = created,
       );
 
-      final occurrenceResult =
-          await habitOccurrenceRepository.createOccurrence(
+      final occurrenceResult = await habitOccurrenceRepository.createOccurrence(
         HabitOccurrence(
           id: 0,
           habitId: habit.id,
@@ -530,15 +496,13 @@ void main() {
         (created) => occurrence = created,
       );
 
-      final deleteResult =
-          await habitOccurrenceRepository.deleteOccurrence(
+      final deleteResult = await habitOccurrenceRepository.deleteOccurrence(
         occurrence.id,
       );
 
       expect(deleteResult.isRight(), isTrue);
 
-      final fetchResult =
-          await habitOccurrenceRepository.getOccurrenceById(
+      final fetchResult = await habitOccurrenceRepository.getOccurrenceById(
         occurrence.id,
       );
 
@@ -571,8 +535,7 @@ void main() {
         (created) => habit = created,
       );
 
-      final result =
-          await habitOccurrenceRepository.updateOccurrence(
+      final result = await habitOccurrenceRepository.updateOccurrence(
         HabitOccurrence(
           id: 999,
           habitId: habit.id,
@@ -584,28 +547,21 @@ void main() {
 
       expect(result.isLeft(), isTrue);
 
-      result.match(
-        (failure) {
-          expect(failure, isA<DatabaseFailure>());
-          expect(failure.message, 'Habit occurrence not found.');
-        },
-        (_) => fail('Expected a failure.'),
-      );
+      result.match((failure) {
+        expect(failure, isA<DatabaseFailure>());
+        expect(failure.message, 'Habit occurrence not found.');
+      }, (_) => fail('Expected a failure.'));
     });
 
     test('returns failure when deleting a missing occurrence', () async {
-      final result =
-          await habitOccurrenceRepository.deleteOccurrence(999);
+      final result = await habitOccurrenceRepository.deleteOccurrence(999);
 
       expect(result.isLeft(), isTrue);
 
-      result.match(
-        (failure) {
-          expect(failure, isA<DatabaseFailure>());
-          expect(failure.message, 'Habit occurrence not found.');
-        },
-        (_) => fail('Expected a failure.'),
-      );
+      result.match((failure) {
+        expect(failure, isA<DatabaseFailure>());
+        expect(failure.message, 'Habit occurrence not found.');
+      }, (_) => fail('Expected a failure.'));
     });
   });
 }

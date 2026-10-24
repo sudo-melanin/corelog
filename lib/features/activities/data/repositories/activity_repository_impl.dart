@@ -1,7 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:fpdart/fpdart.dart';
 
-import 'package:corelog/core/database/database.dart'as db;
+import 'package:corelog/core/database/database.dart' as db;
 import 'package:corelog/core/error/error.dart';
 import 'package:corelog/features/activities/data/models/activity_model.dart';
 import 'package:corelog/features/activities/domain/entities/activity.dart';
@@ -13,15 +13,13 @@ class ActivityRepositoryImpl implements ActivityRepository {
   final db.AppDatabase _database;
 
   @override
-  Future<Either<Failure, Activity>> createActivity(
-    Activity activity,
-  ) async {
+  Future<Either<Failure, Activity>> createActivity(Activity activity) async {
     try {
       final model = ActivityModel.fromEntity(activity);
 
-      final id = await _database.into(_database.activities).insert(
-            model.toCreateCompanion(),
-          );
+      final id = await _database
+          .into(_database.activities)
+          .insert(model.toCreateCompanion());
 
       final created = await _database.managers.activities
           .filter((row) => row.id.equals(id))
@@ -38,9 +36,9 @@ class ActivityRepositoryImpl implements ActivityRepository {
   @override
   Future<Either<Failure, Activity?>> getActivityById(int id) async {
     try {
-      final activity = await (_database.select(_database.activities)
-            ..where((table) => table.id.equals(id)))
-          .getSingleOrNull();
+      final activity = await (_database.select(
+        _database.activities,
+      )..where((table) => table.id.equals(id))).getSingleOrNull();
 
       if (activity == null) {
         return const Right(null);
@@ -59,9 +57,7 @@ class ActivityRepositoryImpl implements ActivityRepository {
     try {
       final activities = await _database.select(_database.activities).get();
 
-      return Right(
-        activities.map(ActivityModel.fromData).toList(),
-      );
+      return Right(activities.map(ActivityModel.fromData).toList());
     } on DriftWrappedException catch (error) {
       return Left(DatabaseFailure(error.toString()));
     } catch (error) {
@@ -70,26 +66,22 @@ class ActivityRepositoryImpl implements ActivityRepository {
   }
 
   @override
-  Future<Either<Failure, Activity>> updateActivity(
-    Activity activity,
-  ) async {
+  Future<Either<Failure, Activity>> updateActivity(Activity activity) async {
     try {
       final model = ActivityModel.fromEntity(activity);
 
-      final updated = await _database.update(_database.activities).replace(
-            model.toCompanion(),
-          );
+      final updated = await _database
+          .update(_database.activities)
+          .replace(model.toCompanion());
 
       if (!updated) {
-        return const Left(
-          DatabaseFailure('Activity could not be updated.'),
-        );
+        return const Left(DatabaseFailure('Activity could not be updated.'));
       }
 
       return Right(activity);
     } on DriftWrappedException catch (error) {
       return Left(DatabaseFailure(error.toString()));
-    }catch (error) {
+    } catch (error) {
       return Left(UnexpectedFailure(error.toString()));
     }
   }
@@ -97,14 +89,12 @@ class ActivityRepositoryImpl implements ActivityRepository {
   @override
   Future<Either<Failure, Unit>> deleteActivity(int id) async {
     try {
-      final deleted = await (_database.delete(_database.activities)
-            ..where((table) => table.id.equals(id)))
-          .go();
+      final deleted = await (_database.delete(
+        _database.activities,
+      )..where((table) => table.id.equals(id))).go();
 
       if (deleted == 0) {
-        return const Left(
-          DatabaseFailure('Activity could not be deleted.'),
-        );
+        return const Left(DatabaseFailure('Activity could not be deleted.'));
       }
 
       return const Right(unit);

@@ -34,9 +34,9 @@ void main() {
 
   group('CalculateTaskActualDuration', () {
     test('returns zero when task has no sessions', () async {
-      when(() => repository.getSessionsByTask(1)).thenAnswer(
-        (_) async => const Right([]),
-      );
+      when(
+        () => repository.getSessionsByTask(1),
+      ).thenAnswer((_) async => const Right([]));
 
       final result = await calculateDuration(1);
 
@@ -48,13 +48,8 @@ void main() {
       final endedAt = DateTime(2026, 1, 1, 15, 30);
 
       when(() => repository.getSessionsByTask(1)).thenAnswer(
-        (_) async => Right([
-          session(
-            id: 1,
-            startedAt: startedAt,
-            endedAt: endedAt,
-          ),
-        ]),
+        (_) async =>
+            Right([session(id: 1, startedAt: startedAt, endedAt: endedAt)]),
       );
 
       final result = await calculateDuration(1);
@@ -91,10 +86,7 @@ void main() {
             startedAt: DateTime(2026, 1, 1, 14),
             endedAt: DateTime(2026, 1, 1, 14, 40),
           ),
-          session(
-            id: 2,
-            startedAt: DateTime(2026, 1, 1, 15),
-          ),
+          session(id: 2, startedAt: DateTime(2026, 1, 1, 15)),
         ]),
       );
 
@@ -106,9 +98,9 @@ void main() {
     test('propagates repository failure', () async {
       const failure = DatabaseFailure('Could not load sessions.');
 
-      when(() => repository.getSessionsByTask(1)).thenAnswer(
-        (_) async => const Left(failure),
-      );
+      when(
+        () => repository.getSessionsByTask(1),
+      ).thenAnswer((_) async => const Left(failure));
 
       final result = await calculateDuration(1);
 

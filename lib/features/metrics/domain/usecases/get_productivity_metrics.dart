@@ -19,11 +19,8 @@ class GetProductivityMetrics {
     final historyResult = await _historyRepository.getHistory();
 
     return historyResult.map(
-      (history) => _calculate(
-        history: history,
-        startDate: startDate,
-        endDate: endDate,
-      ),
+      (history) =>
+          _calculate(history: history, startDate: startDate, endDate: endDate),
     );
   }
 
@@ -50,17 +47,14 @@ class GetProductivityMetrics {
         completedTaskCount++;
         actualDuration += item.actualDuration;
 
-        if (item.plannedStart != null &&
-            item.plannedEnd != null) {
-          plannedDuration +=
-              item.plannedEnd!.difference(item.plannedStart!);
+        if (item.plannedStart != null && item.plannedEnd != null) {
+          plannedDuration += item.plannedEnd!.difference(item.plannedStart!);
         }
 
         if (item.activityId != null) {
           activityBreakdown[item.activityId!] =
-              (activityBreakdown[item.activityId!] ??
-                      Duration.zero) +
-                  item.actualDuration;
+              (activityBreakdown[item.activityId!] ?? Duration.zero) +
+              item.actualDuration;
         }
       } else {
         skippedTaskCount++;

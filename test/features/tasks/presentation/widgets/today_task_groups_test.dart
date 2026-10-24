@@ -33,18 +33,13 @@ void main() {
     test('places in-progress tasks in Now', () {
       final task = createTask(
         status: TaskStatus.inProgress,
-        plannedStart: currentTime.subtract(
-          const Duration(minutes: 15),
-        ),
-        plannedEnd: currentTime.add(
-          const Duration(minutes: 30),
-        ),
+        plannedStart: currentTime.subtract(const Duration(minutes: 15)),
+        plannedEnd: currentTime.add(const Duration(minutes: 30)),
       );
 
-      final groups = TodayTaskGroups.fromTasks(
-        [task],
-        currentTime: currentTime,
-      );
+      final groups = TodayTaskGroups.fromTasks([
+        task,
+      ], currentTime: currentTime);
 
       expect(groups.now, contains(task));
       expect(groups.overdue, isEmpty);
@@ -55,18 +50,13 @@ void main() {
     test('places paused tasks in Now', () {
       final task = createTask(
         status: TaskStatus.paused,
-        plannedStart: currentTime.subtract(
-          const Duration(minutes: 15),
-        ),
-        plannedEnd: currentTime.add(
-          const Duration(minutes: 30),
-        ),
+        plannedStart: currentTime.subtract(const Duration(minutes: 15)),
+        plannedEnd: currentTime.add(const Duration(minutes: 30)),
       );
 
-      final groups = TodayTaskGroups.fromTasks(
-        [task],
-        currentTime: currentTime,
-      );
+      final groups = TodayTaskGroups.fromTasks([
+        task,
+      ], currentTime: currentTime);
 
       expect(groups.now, contains(task));
       expect(groups.overdue, isEmpty);
@@ -80,10 +70,9 @@ void main() {
         plannedEnd: currentTime.add(const Duration(minutes: 45)),
       );
 
-      final groups = TodayTaskGroups.fromTasks(
-        [task],
-        currentTime: currentTime,
-      );
+      final groups = TodayTaskGroups.fromTasks([
+        task,
+      ], currentTime: currentTime);
 
       expect(groups.now, contains(task));
       expect(groups.overdue, isEmpty);
@@ -97,10 +86,9 @@ void main() {
         plannedEnd: currentTime.subtract(const Duration(minutes: 15)),
       );
 
-      final groups = TodayTaskGroups.fromTasks(
-        [task],
-        currentTime: currentTime,
-      );
+      final groups = TodayTaskGroups.fromTasks([
+        task,
+      ], currentTime: currentTime);
 
       expect(groups.now, isEmpty);
       expect(groups.overdue, contains(task));
@@ -114,10 +102,9 @@ void main() {
         plannedEnd: currentTime.add(const Duration(hours: 1)),
       );
 
-      final groups = TodayTaskGroups.fromTasks(
-        [task],
-        currentTime: currentTime,
-      );
+      final groups = TodayTaskGroups.fromTasks([
+        task,
+      ], currentTime: currentTime);
 
       expect(groups.now, isEmpty);
       expect(groups.overdue, isEmpty);
@@ -128,10 +115,9 @@ void main() {
     test('places an unscheduled pending task in Unscheduled', () {
       final task = createTask();
 
-      final groups = TodayTaskGroups.fromTasks(
-        [task],
-        currentTime: currentTime,
-      );
+      final groups = TodayTaskGroups.fromTasks([
+        task,
+      ], currentTime: currentTime);
 
       expect(groups.now, isEmpty);
       expect(groups.overdue, isEmpty);
@@ -154,10 +140,10 @@ void main() {
         plannedEnd: currentTime.add(const Duration(hours: 1)),
       );
 
-      final groups = TodayTaskGroups.fromTasks(
-        [completedTask, skippedTask],
-        currentTime: currentTime,
-      );
+      final groups = TodayTaskGroups.fromTasks([
+        completedTask,
+        skippedTask,
+      ], currentTime: currentTime);
 
       expect(groups.now, isEmpty);
       expect(groups.overdue, isEmpty);

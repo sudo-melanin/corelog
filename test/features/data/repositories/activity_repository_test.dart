@@ -44,8 +44,7 @@ void main() {
       expect(createdActivity.createdAt, now);
       expect(createdActivity.updatedAt, now);
 
-      final getResult =
-          await repository.getActivityById(createdActivity.id);
+      final getResult = await repository.getActivityById(createdActivity.id);
 
       expect(getResult.isRight(), isTrue);
 
@@ -73,18 +72,18 @@ void main() {
         updatedAt: DateTime(2026, 1, 2, 10),
       );
 
-     final firstResult = await repository.createActivity(firstActivity);
-    final secondResult = await repository.createActivity(secondActivity);
+      final firstResult = await repository.createActivity(firstActivity);
+      final secondResult = await repository.createActivity(secondActivity);
 
-    expect(firstResult.isRight(), isTrue);
-    expect(
-      secondResult.isRight(),
-      isTrue,
-      reason: secondResult.fold(
-        (failure) => failure.toString(),
-        (_) => 'Second activity was created successfully.',
-      ),
-    );
+      expect(firstResult.isRight(), isTrue);
+      expect(
+        secondResult.isRight(),
+        isTrue,
+        reason: secondResult.fold(
+          (failure) => failure.toString(),
+          (_) => 'Second activity was created successfully.',
+        ),
+      );
 
       final result = await repository.getActivities();
 
@@ -96,10 +95,7 @@ void main() {
       expect(activities, hasLength(2));
       expect(
         activities!.map((activity) => activity.name),
-        containsAll([
-          'Flutter Development',
-          'Fitness',
-        ]),
+        containsAll(['Flutter Development', 'Fitness']),
       );
     });
 
@@ -113,8 +109,7 @@ void main() {
         updatedAt: DateTime(2026, 1, 1, 10),
       );
 
-      final createResult =
-          await repository.createActivity(originalActivity);
+      final createResult = await repository.createActivity(originalActivity);
 
       final createdActivity = createResult.getRight().toNullable();
 
@@ -129,13 +124,11 @@ void main() {
         updatedAt: DateTime(2026, 1, 2, 10),
       );
 
-      final updateResult =
-          await repository.updateActivity(updatedActivity);
+      final updateResult = await repository.updateActivity(updatedActivity);
 
       expect(updateResult.isRight(), isTrue);
 
-      final result =
-          await repository.getActivityById(createdActivity.id);
+      final result = await repository.getActivityById(createdActivity.id);
 
       final activity = result.getRight().toNullable();
 
@@ -161,13 +154,11 @@ void main() {
 
       expect(createdActivity, isNotNull);
 
-      final deleteResult =
-          await repository.deleteActivity(createdActivity!.id);
+      final deleteResult = await repository.deleteActivity(createdActivity!.id);
 
       expect(deleteResult.isRight(), isTrue);
 
-      final getResult =
-          await repository.getActivityById(createdActivity.id);
+      final getResult = await repository.getActivityById(createdActivity.id);
 
       expect(getResult.isRight(), isTrue);
       expect(getResult.getRight().toNullable(), isNull);

@@ -7,8 +7,13 @@ class Activities extends Table {
 
   TextColumn get description => text().nullable()();
 
-  BoolColumn get isActive =>
-      boolean().withDefault(const Constant(true))();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
+
+  IntColumn get weekdayMask => integer().nullable()();
+
+  DateTimeColumn get targetTime => dateTime().nullable()();
+
+  IntColumn get targetDurationMinutes => integer().nullable()();
 
   DateTimeColumn get createdAt => dateTime()();
 

@@ -23,9 +23,7 @@ void main() {
   setUp(() {
     historyRepository = MockActivityHistoryRepository();
 
-    getProductivityMetrics = GetProductivityMetrics(
-      historyRepository,
-    );
+    getProductivityMetrics = GetProductivityMetrics(historyRepository);
   });
 
   ActivityHistory completedHistory({
@@ -69,31 +67,25 @@ void main() {
     );
   }
 
-  test(
-    'calculates completed and skipped task counts',
-    () async {
-      when(() => historyRepository.getHistory()).thenAnswer(
-        (_) async => Right([
-          completedHistory(),
-          skippedHistory(),
-        ]),
-      );
+  test('calculates completed and skipped task counts', () async {
+    when(
+      () => historyRepository.getHistory(),
+    ).thenAnswer((_) async => Right([completedHistory(), skippedHistory()]));
 
-      final result = await getProductivityMetrics(
-        startDate: startDate,
-        endDate: endDate,
-      );
+    final result = await getProductivityMetrics(
+      startDate: startDate,
+      endDate: endDate,
+    );
 
-      final metrics = result.getOrElse(
-        (_) => throw StateError('Expected metrics to succeed.'),
-      );
+    final metrics = result.getOrElse(
+      (_) => throw StateError('Expected metrics to succeed.'),
+    );
 
-      expect(metrics.completedTaskCount, 1);
-      expect(metrics.skippedTaskCount, 1);
-      expect(metrics.totalTerminalTaskCount, 2);
-      expect(metrics.completionRate, 0.5);
-    },
-  );
+    expect(metrics.completedTaskCount, 1);
+    expect(metrics.skippedTaskCount, 1);
+    expect(metrics.totalTerminalTaskCount, 2);
+    expect(metrics.completionRate, 0.5);
+  });
 
   test(
     'calculates planned and actual duration for completed scheduled tasks',
@@ -117,14 +109,8 @@ void main() {
         (_) => throw StateError('Expected metrics to succeed.'),
       );
 
-      expect(
-        metrics.plannedDuration,
-        const Duration(hours: 1),
-      );
-      expect(
-        metrics.actualDuration,
-        const Duration(minutes: 45),
-      );
+      expect(metrics.plannedDuration, const Duration(hours: 1));
+      expect(metrics.actualDuration, const Duration(minutes: 45));
     },
   );
 
@@ -133,9 +119,7 @@ void main() {
     () async {
       when(() => historyRepository.getHistory()).thenAnswer(
         (_) async => Right([
-          completedHistory(
-            actualDuration: const Duration(minutes: 20),
-          ),
+          completedHistory(actualDuration: const Duration(minutes: 20)),
         ]),
       );
 
@@ -149,171 +133,117 @@ void main() {
       );
 
       expect(metrics.plannedDuration, Duration.zero);
-      expect(
-        metrics.actualDuration,
-        const Duration(minutes: 20),
-      );
+      expect(metrics.actualDuration, const Duration(minutes: 20));
     },
   );
 
-  test(
-    'tracks actual duration by activity',
-    () async {
-      when(() => historyRepository.getHistory()).thenAnswer(
-        (_) async => Right([
-          completedHistory(
-            id: 1,
-            activityId: 10,
-            actualDuration: const Duration(minutes: 30),
-          ),
-          completedHistory(
-            id: 2,
-            activityId: 10,
-            actualDuration: const Duration(minutes: 20),
-          ),
-          completedHistory(
-            id: 3,
-            activityId: 20,
-            actualDuration: const Duration(minutes: 15),
-          ),
-        ]),
-      );
+  test('tracks actual duration by activity', () async {
+    when(() => historyRepository.getHistory()).thenAnswer(
+      (_) async => Right([
+        completedHistory(
+          id: 1,
+          activityId: 10,
+          actualDuration: const Duration(minutes: 30),
+        ),
+        completedHistory(
+          id: 2,
+          activityId: 10,
+          actualDuration: const Duration(minutes: 20),
+        ),
+        completedHistory(
+          id: 3,
+          activityId: 20,
+          actualDuration: const Duration(minutes: 15),
+        ),
+      ]),
+    );
 
-      final result = await getProductivityMetrics(
-        startDate: startDate,
-        endDate: endDate,
-      );
+    final result = await getProductivityMetrics(
+      startDate: startDate,
+      endDate: endDate,
+    );
 
-      final metrics = result.getOrElse(
-        (_) => throw StateError('Expected metrics to succeed.'),
-      );
+    final metrics = result.getOrElse(
+      (_) => throw StateError('Expected metrics to succeed.'),
+    );
 
-      expect(
-        metrics.activityBreakdown[10],
-        const Duration(minutes: 50),
-      );
-      expect(
-        metrics.activityBreakdown[20],
-        const Duration(minutes: 15),
-      );
-    },
-  );
+    expect(metrics.activityBreakdown[10], const Duration(minutes: 50));
+    expect(metrics.activityBreakdown[20], const Duration(minutes: 15));
+  });
 
-  test(
-    'tracks skipped tasks by reason',
-    () async {
-      when(() => historyRepository.getHistory()).thenAnswer(
-        (_) async => Right([
-          skippedHistory(
-            id: 1,
-            reason: TaskSkipReason.notEnoughTime,
-          ),
-          skippedHistory(
-            id: 2,
-            reason: TaskSkipReason.notEnoughTime,
-          ),
-          skippedHistory(
-            id: 3,
-            reason: TaskSkipReason.higherPriorityCameUp,
-          ),
-        ]),
-      );
+  test('tracks skipped tasks by reason', () async {
+    when(() => historyRepository.getHistory()).thenAnswer(
+      (_) async => Right([
+        skippedHistory(id: 1, reason: TaskSkipReason.notEnoughTime),
+        skippedHistory(id: 2, reason: TaskSkipReason.notEnoughTime),
+        skippedHistory(id: 3, reason: TaskSkipReason.higherPriorityCameUp),
+      ]),
+    );
 
-      final result = await getProductivityMetrics(
-        startDate: startDate,
-        endDate: endDate,
-      );
+    final result = await getProductivityMetrics(
+      startDate: startDate,
+      endDate: endDate,
+    );
 
-      final metrics = result.getOrElse(
-        (_) => throw StateError('Expected metrics to succeed.'),
-      );
+    final metrics = result.getOrElse(
+      (_) => throw StateError('Expected metrics to succeed.'),
+    );
 
-      expect(
-        metrics.skipReasonBreakdown[TaskSkipReason.notEnoughTime],
-        2,
-      );
-      expect(
-        metrics.skipReasonBreakdown[
-          TaskSkipReason.higherPriorityCameUp
-        ],
-        1,
-      );
-    },
-  );
+    expect(metrics.skipReasonBreakdown[TaskSkipReason.notEnoughTime], 2);
+    expect(metrics.skipReasonBreakdown[TaskSkipReason.higherPriorityCameUp], 1);
+  });
 
-  test(
-    'ignores history outside the requested period',
-    () async {
-      when(() => historyRepository.getHistory()).thenAnswer(
-        (_) async => Right([
-          completedHistory(
-            occurredAt: DateTime(2026, 9, 30, 23, 59),
-          ),
-          completedHistory(
-            id: 2,
-            occurredAt: DateTime(2026, 10, 1, 10),
-          ),
-          completedHistory(
-            id: 3,
-            occurredAt: DateTime(2026, 10, 2),
-          ),
-        ]),
-      );
+  test('ignores history outside the requested period', () async {
+    when(() => historyRepository.getHistory()).thenAnswer(
+      (_) async => Right([
+        completedHistory(occurredAt: DateTime(2026, 9, 30, 23, 59)),
+        completedHistory(id: 2, occurredAt: DateTime(2026, 10, 1, 10)),
+        completedHistory(id: 3, occurredAt: DateTime(2026, 10, 2)),
+      ]),
+    );
 
-      final result = await getProductivityMetrics(
-        startDate: startDate,
-        endDate: endDate,
-      );
+    final result = await getProductivityMetrics(
+      startDate: startDate,
+      endDate: endDate,
+    );
 
-      final metrics = result.getOrElse(
-        (_) => throw StateError('Expected metrics to succeed.'),
-      );
+    final metrics = result.getOrElse(
+      (_) => throw StateError('Expected metrics to succeed.'),
+    );
 
-      expect(metrics.completedTaskCount, 1);
-    },
-  );
+    expect(metrics.completedTaskCount, 1);
+  });
 
-  test(
-    'returns zero completion rate when there are no outcomes',
-    () async {
-      when(() => historyRepository.getHistory()).thenAnswer(
-        (_) async => const Right([]),
-      );
+  test('returns zero completion rate when there are no outcomes', () async {
+    when(
+      () => historyRepository.getHistory(),
+    ).thenAnswer((_) async => const Right([]));
 
-      final result = await getProductivityMetrics(
-        startDate: startDate,
-        endDate: endDate,
-      );
+    final result = await getProductivityMetrics(
+      startDate: startDate,
+      endDate: endDate,
+    );
 
-      final metrics = result.getOrElse(
-        (_) => throw StateError('Expected metrics to succeed.'),
-      );
+    final metrics = result.getOrElse(
+      (_) => throw StateError('Expected metrics to succeed.'),
+    );
 
-      expect(metrics.totalTerminalTaskCount, 0);
-      expect(metrics.completionRate, 0);
-    },
-  );
+    expect(metrics.totalTerminalTaskCount, 0);
+    expect(metrics.completionRate, 0);
+  });
 
-  test(
-    'propagates history repository failure',
-    () async {
-      const failure = DatabaseFailure(
-        'Failed to load history.',
-      );
+  test('propagates history repository failure', () async {
+    const failure = DatabaseFailure('Failed to load history.');
 
-      when(() => historyRepository.getHistory()).thenAnswer(
-        (_) async => const Left(failure),
-      );
+    when(
+      () => historyRepository.getHistory(),
+    ).thenAnswer((_) async => const Left(failure));
 
-      final result = await getProductivityMetrics(
-        startDate: startDate,
-        endDate: endDate,
-      );
+    final result = await getProductivityMetrics(
+      startDate: startDate,
+      endDate: endDate,
+    );
 
-      expect(
-        result,
-        const Left<Failure, ProductivityMetrics>(failure),
-      );
-    },
-  );
+    expect(result, const Left<Failure, ProductivityMetrics>(failure));
+  });
 }

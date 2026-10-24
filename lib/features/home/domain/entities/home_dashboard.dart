@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 class HomeDashboard extends Equatable {
   const HomeDashboard({
     required this.completedTaskCount,
+    required this.skippedTaskCount,
     required this.totalTaskCount,
     required this.plannedDuration,
     required this.actualDuration,
@@ -11,6 +12,7 @@ class HomeDashboard extends Equatable {
   });
 
   final int completedTaskCount;
+  final int skippedTaskCount;
   final int totalTaskCount;
   final Duration plannedDuration;
   final Duration actualDuration;
@@ -19,11 +21,12 @@ class HomeDashboard extends Equatable {
 
   @override
   List<Object?> get props => [
-        completedTaskCount,
-        totalTaskCount,
-        plannedDuration,
-        actualDuration,
-        activityBreakdown,
-        recentCompletedTasks,
-      ];
+    completedTaskCount,
+    skippedTaskCount,
+    totalTaskCount,
+    plannedDuration,
+    actualDuration,
+    activityBreakdown,
+    recentCompletedTasks,
+  ];
 }

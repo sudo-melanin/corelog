@@ -62,10 +62,7 @@ void main() {
     );
   }
 
-  Activity activity({
-    required int id,
-    required String name,
-  }) {
+  Activity activity({required int id, required String name}) {
     return Activity(
       id: id,
       name: name,
@@ -91,13 +88,13 @@ void main() {
 
   group('GetHomeDashboard', () {
     test('returns zero values when there are no tasks today', () async {
-      when(() => taskRepository.getTasks()).thenAnswer(
-        (_) async => const Right([]),
-      );
+      when(
+        () => taskRepository.getTasks(),
+      ).thenAnswer((_) async => const Right([]));
 
-      when(() => activityRepository.getActivities()).thenAnswer(
-        (_) async => const Right([]),
-      );
+      when(
+        () => activityRepository.getActivities(),
+      ).thenAnswer((_) async => const Right([]));
 
       final result = await getHomeDashboard(now);
 
@@ -106,6 +103,7 @@ void main() {
         const Right(
           HomeDashboard(
             completedTaskCount: 0,
+            skippedTaskCount: 0,
             totalTaskCount: 0,
             plannedDuration: Duration.zero,
             actualDuration: Duration.zero,
@@ -124,17 +122,17 @@ void main() {
         plannedEnd: DateTime(2026, 9, 30, 11),
       );
 
-      when(() => taskRepository.getTasks()).thenAnswer(
-        (_) async => Right([todayTask]),
-      );
+      when(
+        () => taskRepository.getTasks(),
+      ).thenAnswer((_) async => Right([todayTask]));
 
-      when(() => activityRepository.getActivities()).thenAnswer(
-        (_) async => const Right([]),
-      );
+      when(
+        () => activityRepository.getActivities(),
+      ).thenAnswer((_) async => const Right([]));
 
-      when(() => sessionRepository.getSessionsByTask(1)).thenAnswer(
-        (_) async => const Right([]),
-      );
+      when(
+        () => sessionRepository.getSessionsByTask(1),
+      ).thenAnswer((_) async => const Right([]));
 
       final result = await getHomeDashboard(now);
 
@@ -143,6 +141,7 @@ void main() {
         const Right(
           HomeDashboard(
             completedTaskCount: 0,
+            skippedTaskCount: 0,
             totalTaskCount: 1,
             plannedDuration: Duration(hours: 1),
             actualDuration: Duration.zero,
@@ -161,17 +160,17 @@ void main() {
         completedAt: DateTime(2026, 9, 30, 11),
       );
 
-      when(() => taskRepository.getTasks()).thenAnswer(
-        (_) async => Right([completedTask]),
-      );
+      when(
+        () => taskRepository.getTasks(),
+      ).thenAnswer((_) async => Right([completedTask]));
 
-      when(() => activityRepository.getActivities()).thenAnswer(
-        (_) async => const Right([]),
-      );
+      when(
+        () => activityRepository.getActivities(),
+      ).thenAnswer((_) async => const Right([]));
 
-      when(() => sessionRepository.getSessionsByTask(1)).thenAnswer(
-        (_) async => const Right([]),
-      );
+      when(
+        () => sessionRepository.getSessionsByTask(1),
+      ).thenAnswer((_) async => const Right([]));
 
       final result = await getHomeDashboard(now);
 
@@ -180,6 +179,7 @@ void main() {
         const Right(
           HomeDashboard(
             completedTaskCount: 1,
+            skippedTaskCount: 0,
             totalTaskCount: 1,
             plannedDuration: Duration.zero,
             actualDuration: Duration.zero,
@@ -199,17 +199,12 @@ void main() {
         plannedEnd: DateTime(2026, 9, 30, 12),
       );
 
-      when(() => taskRepository.getTasks()).thenAnswer(
-        (_) async => Right([todayTask]),
-      );
+      when(
+        () => taskRepository.getTasks(),
+      ).thenAnswer((_) async => Right([todayTask]));
 
       when(() => activityRepository.getActivities()).thenAnswer(
-        (_) async => Right([
-          activity(
-            id: 10,
-            name: 'Flutter Development',
-          ),
-        ]),
+        (_) async => Right([activity(id: 10, name: 'Flutter Development')]),
       );
 
       when(() => sessionRepository.getSessionsByTask(1)).thenAnswer(
@@ -236,12 +231,11 @@ void main() {
         const Right(
           HomeDashboard(
             completedTaskCount: 0,
+            skippedTaskCount: 0,
             totalTaskCount: 1,
             plannedDuration: Duration(hours: 2),
             actualDuration: Duration(minutes: 60),
-            activityBreakdown: {
-              'Flutter Development': Duration(minutes: 60),
-            },
+            activityBreakdown: {'Flutter Development': Duration(minutes: 60)},
             recentCompletedTasks: [],
           ),
         ),
@@ -256,21 +250,17 @@ void main() {
         plannedEnd: DateTime(2026, 9, 30, 13),
       );
 
-      when(() => taskRepository.getTasks()).thenAnswer(
-        (_) async => Right([todayTask]),
-      );
+      when(
+        () => taskRepository.getTasks(),
+      ).thenAnswer((_) async => Right([todayTask]));
 
-      when(() => activityRepository.getActivities()).thenAnswer(
-        (_) async => const Right([]),
-      );
+      when(
+        () => activityRepository.getActivities(),
+      ).thenAnswer((_) async => const Right([]));
 
       when(() => sessionRepository.getSessionsByTask(1)).thenAnswer(
         (_) async => Right([
-          session(
-            id: 1,
-            taskId: 1,
-            startedAt: DateTime(2026, 9, 30, 11),
-          ),
+          session(id: 1, taskId: 1, startedAt: DateTime(2026, 9, 30, 11)),
         ]),
       );
 
@@ -281,10 +271,11 @@ void main() {
         const Right(
           HomeDashboard(
             completedTaskCount: 0,
+            skippedTaskCount: 0,
             totalTaskCount: 1,
             plannedDuration: Duration(hours: 3),
             actualDuration: Duration(hours: 1),
-            activityBreakdown: {'Uncategorized': Duration(hours: 1),},
+            activityBreakdown: {'Uncategorized': Duration(hours: 1)},
             recentCompletedTasks: [],
           ),
         ),
@@ -299,13 +290,13 @@ void main() {
         completedAt: DateTime(2026, 9, 29, 15),
       );
 
-      when(() => taskRepository.getTasks()).thenAnswer(
-        (_) async => Right([completedYesterday]),
-      );
+      when(
+        () => taskRepository.getTasks(),
+      ).thenAnswer((_) async => Right([completedYesterday]));
 
-      when(() => activityRepository.getActivities()).thenAnswer(
-        (_) async => const Right([]),
-      );
+      when(
+        () => activityRepository.getActivities(),
+      ).thenAnswer((_) async => const Right([]));
 
       final result = await getHomeDashboard(now);
 
@@ -314,6 +305,7 @@ void main() {
         const Right(
           HomeDashboard(
             completedTaskCount: 0,
+            skippedTaskCount: 0,
             totalTaskCount: 0,
             plannedDuration: Duration.zero,
             actualDuration: Duration.zero,
@@ -327,9 +319,9 @@ void main() {
     test('propagates task repository failure', () async {
       const failure = DatabaseFailure('Could not load tasks.');
 
-      when(() => taskRepository.getTasks()).thenAnswer(
-        (_) async => const Left(failure),
-      );
+      when(
+        () => taskRepository.getTasks(),
+      ).thenAnswer((_) async => const Left(failure));
 
       final result = await getHomeDashboard(now);
 
@@ -341,13 +333,13 @@ void main() {
     test('propagates activity repository failure', () async {
       const failure = DatabaseFailure('Could not load activities.');
 
-      when(() => taskRepository.getTasks()).thenAnswer(
-        (_) async => const Right([]),
-      );
+      when(
+        () => taskRepository.getTasks(),
+      ).thenAnswer((_) async => const Right([]));
 
-      when(() => activityRepository.getActivities()).thenAnswer(
-        (_) async => const Left(failure),
-      );
+      when(
+        () => activityRepository.getActivities(),
+      ).thenAnswer((_) async => const Left(failure));
 
       final result = await getHomeDashboard(now);
 
@@ -355,37 +347,35 @@ void main() {
     });
 
     test('propagates session repository failure', () async {
-  final task = Task(
-    id: 1,
-    title: 'Flutter Development',
-    status: TaskStatus.pending,
-    createdAt: DateTime(2026, 9, 30, 8),
-    updatedAt: DateTime(2026, 9, 30, 8),
-    plannedStart: DateTime(2026, 9, 30, 9),
-    plannedEnd: DateTime(2026, 9, 30, 10),
-  );
+      final task = Task(
+        id: 1,
+        title: 'Flutter Development',
+        status: TaskStatus.pending,
+        createdAt: DateTime(2026, 9, 30, 8),
+        updatedAt: DateTime(2026, 9, 30, 8),
+        plannedStart: DateTime(2026, 9, 30, 9),
+        plannedEnd: DateTime(2026, 9, 30, 10),
+      );
 
-  const failure = DatabaseFailure(
-    'Could not load task execution sessions.',
-  );
+      const failure = DatabaseFailure(
+        'Could not load task execution sessions.',
+      );
 
-  when(() => taskRepository.getTasks()).thenAnswer(
-    (_) async => Right([task]),
-  );
+      when(
+        () => taskRepository.getTasks(),
+      ).thenAnswer((_) async => Right([task]));
 
-  when(() => activityRepository.getActivities()).thenAnswer(
-    (_) async => const Right([]),
-  );
+      when(
+        () => activityRepository.getActivities(),
+      ).thenAnswer((_) async => const Right([]));
 
-  when(() => sessionRepository.getSessionsByTask(1)).thenAnswer(
-    (_) async => const Left(failure),
-  );
+      when(
+        () => sessionRepository.getSessionsByTask(1),
+      ).thenAnswer((_) async => const Left(failure));
 
-  final result = await getHomeDashboard(
-    DateTime(2026, 9, 30, 12),
-  );
+      final result = await getHomeDashboard(DateTime(2026, 9, 30, 12));
 
-  expect(result, const Left(failure));
-});
+      expect(result, const Left(failure));
+    });
   });
 }

@@ -49,10 +49,7 @@ class TasksScreen extends ConsumerWidget {
                   taskBuilder: (task) {
                     return GestureDetector(
                       onTap: () {
-                        context.push(
-                          '/tasks/details',
-                          extra: task,
-                        );
+                        context.push('/tasks/details', extra: task);
                       },
                       child: TaskCard(
                         task: task,

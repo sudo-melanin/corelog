@@ -18,54 +18,43 @@ class ResumeTask {
 
   Future<Either<Failure, Task>> call(Task task) async {
     if (task.status != TaskStatus.paused) {
-      return const Left(
-        ValidationFailure('Only paused tasks can be resumed.'),
-      );
+      return const Left(ValidationFailure('Only paused tasks can be resumed.'));
     }
 
-    final activeSessionResult =
-        await _sessionRepository.getActiveSession(task.id);
-
-    return activeSessionResult.match(
-      Left.new,
-      (activeSession) async {
-        if (activeSession != null) {
-          return const Left(
-            ValidationFailure('Task already has an active session.'),
-          );
-        }
-
-        final now = DateTime.now();
-
-        final sessionResult = await _sessionRepository.createSession(
-          TaskExecutionSession(
-            id: 0,
-            taskId: task.id,
-            startedAt: now,
-          ),
-        );
-
-        return sessionResult.match(
-          Left.new,
-          (_) {
-            final updatedTask = Task(
-              id: task.id,
-              activityId: task.activityId,
-              title: task.title,
-              description: task.description,
-              status: TaskStatus.inProgress,
-              dueDate: task.dueDate,
-              plannedStart: task.plannedStart,
-              plannedEnd: task.plannedEnd,
-              completedAt: task.completedAt,
-              createdAt: task.createdAt,
-              updatedAt: now,
-            );
-
-            return _taskRepository.updateTask(updatedTask);
-          },
-        );
-      },
+    final activeSessionResult = await _sessionRepository.getActiveSession(
+      task.id,
     );
+
+    return activeSessionResult.match(Left.new, (activeSession) async {
+      if (activeSession != null) {
+        return const Left(
+          ValidationFailure('Task already has an active session.'),
+        );
+      }
+
+      final now = DateTime.now();
+
+      final sessionResult = await _sessionRepository.createSession(
+        TaskExecutionSession(id: 0, taskId: task.id, startedAt: now),
+      );
+
+      return sessionResult.match(Left.new, (_) {
+        final updatedTask = Task(
+          id: task.id,
+          activityId: task.activityId,
+          title: task.title,
+          description: task.description,
+          status: TaskStatus.inProgress,
+          dueDate: task.dueDate,
+          plannedStart: task.plannedStart,
+          plannedEnd: task.plannedEnd,
+          completedAt: task.completedAt,
+          createdAt: task.createdAt,
+          updatedAt: now,
+        );
+
+        return _taskRepository.updateTask(updatedTask);
+      });
+    });
   }
 }

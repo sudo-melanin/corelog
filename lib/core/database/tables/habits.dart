@@ -5,7 +5,8 @@ import 'activities.dart';
 class Habits extends Table {
   IntColumn get id => integer().autoIncrement()();
 
-  IntColumn get activityId => integer().nullable().references(Activities, #id)();
+  IntColumn get activityId =>
+      integer().nullable().references(Activities, #id)();
 
   TextColumn get name => text()();
 

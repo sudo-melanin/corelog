@@ -45,11 +45,7 @@ void main() {
     );
 
     registerFallbackValue(
-      TaskExecutionSession(
-        id: 0,
-        taskId: 0,
-        startedAt: DateTime(2026, 1, 1),
-      ),
+      TaskExecutionSession(id: 0, taskId: 0, startedAt: DateTime(2026, 1, 1)),
     );
 
     registerFallbackValue(
@@ -116,21 +112,19 @@ void main() {
     test(
       'completes unscheduled pending task without an execution session',
       () async {
-        final task = buildTask(
-          status: TaskStatus.pending,
-        );
+        final task = buildTask(status: TaskStatus.pending);
 
-        when(() => taskRepository.updateTask(any()))
-            .thenAnswer((invocation) async {
+        when(() => taskRepository.updateTask(any())).thenAnswer((
+          invocation,
+        ) async {
           return Right(invocation.positionalArguments.first as Task);
         });
 
-        when(() => historyRepository.createHistory(any()))
-          .thenAnswer((invocation) async {
-          return Right(
-          invocation.positionalArguments.first as ActivityHistory,
-          );
-          });
+        when(() => historyRepository.createHistory(any())).thenAnswer((
+          invocation,
+        ) async {
+          return Right(invocation.positionalArguments.first as ActivityHistory);
+        });
 
         final result = await completeTask(task);
 
@@ -146,141 +140,120 @@ void main() {
         expect(completedTask.plannedEnd, isNull);
 
         verify(() => taskRepository.updateTask(any())).called(1);
-        verifyNever(
-          () => sessionRepository.getActiveSession(any()),
-        );
+        verifyNever(() => sessionRepository.getActiveSession(any()));
       },
     );
 
-    test(
-      'completes in-progress task and ends active session',
-      () async {
-        final task = buildTask(
-          status: TaskStatus.inProgress,
-          plannedStart: DateTime(2026, 1, 12, 14),
-          plannedEnd: DateTime(2026, 1, 12, 15),
-        );
+    test('completes in-progress task and ends active session', () async {
+      final task = buildTask(
+        status: TaskStatus.inProgress,
+        plannedStart: DateTime(2026, 1, 12, 14),
+        plannedEnd: DateTime(2026, 1, 12, 15),
+      );
 
-        final activeSession = TaskExecutionSession(
-          id: 1,
-          taskId: task.id,
-          startedAt: DateTime(2026, 1, 12, 14, 5),
-        );
+      final activeSession = TaskExecutionSession(
+        id: 1,
+        taskId: task.id,
+        startedAt: DateTime(2026, 1, 12, 14, 5),
+      );
 
-        when(() => sessionRepository.getActiveSession(task.id))
-            .thenAnswer((_) async => Right(activeSession));
+      when(
+        () => sessionRepository.getActiveSession(task.id),
+      ).thenAnswer((_) async => Right(activeSession));
 
-        when(() => sessionRepository.endSession(any()))
-            .thenAnswer((invocation) async {
-          final session =
-              invocation.positionalArguments.first as TaskExecutionSession;
+      when(() => sessionRepository.endSession(any())).thenAnswer((
+        invocation,
+      ) async {
+        final session =
+            invocation.positionalArguments.first as TaskExecutionSession;
 
-          return Right(session);
-        });
+        return Right(session);
+      });
 
-        when(() => calculateActualDuration(task.id)).thenAnswer(
-          (_) async => const Right(Duration(minutes: 55)),
-        );
+      when(
+        () => calculateActualDuration(task.id),
+      ).thenAnswer((_) async => const Right(Duration(minutes: 55)));
 
-        when(() => taskRepository.updateTask(any()))
-            .thenAnswer((invocation) async {
-          final updatedTask = invocation.positionalArguments.first as Task;
+      when(() => taskRepository.updateTask(any())).thenAnswer((
+        invocation,
+      ) async {
+        final updatedTask = invocation.positionalArguments.first as Task;
 
-          return Right(updatedTask);
-        });
+        return Right(updatedTask);
+      });
 
-        when(() => historyRepository.createHistory(any()))
-            .thenAnswer((invocation) async {
-          return Right(
-            invocation.positionalArguments.first as ActivityHistory,
-          );
-        });
+      when(() => historyRepository.createHistory(any())).thenAnswer((
+        invocation,
+      ) async {
+        return Right(invocation.positionalArguments.first as ActivityHistory);
+      });
 
-        final result = await completeTask(task);
+      final result = await completeTask(task);
 
-        expect(result.isRight(), isTrue);
+      expect(result.isRight(), isTrue);
 
-        final completedTask = result.getOrElse(
-          (_) => throw StateError('Expected completion to succeed.'),
-        );
+      final completedTask = result.getOrElse(
+        (_) => throw StateError('Expected completion to succeed.'),
+      );
 
-        expect(completedTask.status, TaskStatus.completed);
-        expect(completedTask.completedAt, isNotNull);
-        expect(completedTask.plannedStart, task.plannedStart);
-        expect(completedTask.plannedEnd, task.plannedEnd);
+      expect(completedTask.status, TaskStatus.completed);
+      expect(completedTask.completedAt, isNotNull);
+      expect(completedTask.plannedStart, task.plannedStart);
+      expect(completedTask.plannedEnd, task.plannedEnd);
 
-        verify(
-          () => sessionRepository.getActiveSession(task.id),
-        ).called(1);
-        verify(
-          () => sessionRepository.endSession(any()),
-        ).called(1);
-        verify(
-          () => calculateActualDuration(task.id),
-        ).called(1);
-        verify(
-          () => taskRepository.updateTask(any()),
-        ).called(1);
-      },
-    );
+      verify(() => sessionRepository.getActiveSession(task.id)).called(1);
+      verify(() => sessionRepository.endSession(any())).called(1);
+      verify(() => calculateActualDuration(task.id)).called(1);
+      verify(() => taskRepository.updateTask(any())).called(1);
+    });
 
-    test(
-      'completes paused task without ending another session',
-      () async {
-        final task = buildTask(
-          status: TaskStatus.paused,
-          plannedStart: DateTime(2026, 1, 12, 14),
-          plannedEnd: DateTime(2026, 1, 12, 15),
-        );
+    test('completes paused task without ending another session', () async {
+      final task = buildTask(
+        status: TaskStatus.paused,
+        plannedStart: DateTime(2026, 1, 12, 14),
+        plannedEnd: DateTime(2026, 1, 12, 15),
+      );
 
-        when(() => sessionRepository.getActiveSession(task.id))
-            .thenAnswer((_) async => const Right(null));
+      when(
+        () => sessionRepository.getActiveSession(task.id),
+      ).thenAnswer((_) async => const Right(null));
 
-        when(() => calculateActualDuration(task.id)).thenAnswer(
-          (_) async => const Right(Duration(minutes: 30)),
-        );
+      when(
+        () => calculateActualDuration(task.id),
+      ).thenAnswer((_) async => const Right(Duration(minutes: 30)));
 
-        when(() => taskRepository.updateTask(any()))
-            .thenAnswer((invocation) async {
-          final updatedTask = invocation.positionalArguments.first as Task;
+      when(() => taskRepository.updateTask(any())).thenAnswer((
+        invocation,
+      ) async {
+        final updatedTask = invocation.positionalArguments.first as Task;
 
-          return Right(updatedTask);
-        });
+        return Right(updatedTask);
+      });
 
-        when(() => historyRepository.createHistory(any()))
-            .thenAnswer((invocation) async {
-          return Right(
-            invocation.positionalArguments.first as ActivityHistory,
-          );
-        });
+      when(() => historyRepository.createHistory(any())).thenAnswer((
+        invocation,
+      ) async {
+        return Right(invocation.positionalArguments.first as ActivityHistory);
+      });
 
-        final result = await completeTask(task);
+      final result = await completeTask(task);
 
-        expect(result.isRight(), isTrue);
+      expect(result.isRight(), isTrue);
 
-        final completedTask = result.getOrElse(
-          (_) => throw StateError('Expected completion to succeed.'),
-        );
+      final completedTask = result.getOrElse(
+        (_) => throw StateError('Expected completion to succeed.'),
+      );
 
-        expect(completedTask.status, TaskStatus.completed);
-        expect(completedTask.completedAt, isNotNull);
-        expect(completedTask.plannedStart, task.plannedStart);
-        expect(completedTask.plannedEnd, task.plannedEnd);
+      expect(completedTask.status, TaskStatus.completed);
+      expect(completedTask.completedAt, isNotNull);
+      expect(completedTask.plannedStart, task.plannedStart);
+      expect(completedTask.plannedEnd, task.plannedEnd);
 
-        verify(
-          () => sessionRepository.getActiveSession(task.id),
-        ).called(1);
-        verifyNever(
-          () => sessionRepository.endSession(any()),
-        );
-        verify(
-          () => calculateActualDuration(task.id),
-        ).called(1);
-        verify(
-          () => taskRepository.updateTask(any()),
-        ).called(1);
-      },
-    );
+      verify(() => sessionRepository.getActiveSession(task.id)).called(1);
+      verifyNever(() => sessionRepository.endSession(any()));
+      verify(() => calculateActualDuration(task.id)).called(1);
+      verify(() => taskRepository.updateTask(any())).called(1);
+    });
 
     test('rejects scheduled pending task', () async {
       final task = buildTask(
@@ -293,12 +266,8 @@ void main() {
 
       expect(result.isLeft(), isTrue);
 
-      verifyNever(
-        () => sessionRepository.getActiveSession(any()),
-      );
-      verifyNever(
-        () => taskRepository.updateTask(any()),
-      );
+      verifyNever(() => sessionRepository.getActiveSession(any()));
+      verifyNever(() => taskRepository.updateTask(any()));
     });
 
     test('rejects in-progress task without an active session', () async {
@@ -308,56 +277,39 @@ void main() {
         plannedEnd: DateTime(2026, 1, 12, 15),
       );
 
-      when(() => sessionRepository.getActiveSession(task.id))
-          .thenAnswer((_) async => const Right(null));
+      when(
+        () => sessionRepository.getActiveSession(task.id),
+      ).thenAnswer((_) async => const Right(null));
 
       final result = await completeTask(task);
 
       expect(result.isLeft(), isTrue);
 
-      verify(
-        () => sessionRepository.getActiveSession(task.id),
-      ).called(1);
-      verifyNever(
-        () => sessionRepository.endSession(any()),
-      );
-      verifyNever(
-        () => taskRepository.updateTask(any()),
-      );
+      verify(() => sessionRepository.getActiveSession(task.id)).called(1);
+      verifyNever(() => sessionRepository.endSession(any()));
+      verifyNever(() => taskRepository.updateTask(any()));
     });
 
     test('rejects completed task', () async {
-      final task = buildTask(
-        status: TaskStatus.completed,
-      );
+      final task = buildTask(status: TaskStatus.completed);
 
       final result = await completeTask(task);
 
       expect(result.isLeft(), isTrue);
 
-      verifyNever(
-        () => sessionRepository.getActiveSession(any()),
-      );
-      verifyNever(
-        () => taskRepository.updateTask(any()),
-      );
+      verifyNever(() => sessionRepository.getActiveSession(any()));
+      verifyNever(() => taskRepository.updateTask(any()));
     });
 
     test('rejects skipped task', () async {
-      final task = buildTask(
-        status: TaskStatus.skipped,
-      );
+      final task = buildTask(status: TaskStatus.skipped);
 
       final result = await completeTask(task);
 
       expect(result.isLeft(), isTrue);
 
-      verifyNever(
-        () => sessionRepository.getActiveSession(any()),
-      );
-      verifyNever(
-        () => taskRepository.updateTask(any()),
-      );
+      verifyNever(() => sessionRepository.getActiveSession(any()));
+      verifyNever(() => taskRepository.updateTask(any()));
     });
 
     test('propagates active session lookup failure', () async {
@@ -367,29 +319,19 @@ void main() {
         plannedEnd: DateTime(2026, 1, 12, 15),
       );
 
-      const failure = DatabaseFailure(
-        'Failed to get active session.',
-      );
+      const failure = DatabaseFailure('Failed to get active session.');
 
-      when(() => sessionRepository.getActiveSession(task.id))
-          .thenAnswer((_) async => const Left(failure));
+      when(
+        () => sessionRepository.getActiveSession(task.id),
+      ).thenAnswer((_) async => const Left(failure));
 
       final result = await completeTask(task);
 
-      expect(
-        result,
-        const Left<Failure, Task>(failure),
-      );
+      expect(result, const Left<Failure, Task>(failure));
 
-      verify(
-        () => sessionRepository.getActiveSession(task.id),
-      ).called(1);
-      verifyNever(
-        () => sessionRepository.endSession(any()),
-      );
-      verifyNever(
-        () => taskRepository.updateTask(any()),
-      );
+      verify(() => sessionRepository.getActiveSession(task.id)).called(1);
+      verifyNever(() => sessionRepository.endSession(any()));
+      verifyNever(() => taskRepository.updateTask(any()));
     });
 
     test('propagates session end failure', () async {
@@ -405,32 +347,23 @@ void main() {
         startedAt: DateTime(2026, 1, 12, 14, 5),
       );
 
-      const failure = DatabaseFailure(
-        'Failed to end session.',
-      );
+      const failure = DatabaseFailure('Failed to end session.');
 
-      when(() => sessionRepository.getActiveSession(task.id))
-          .thenAnswer((_) async => Right(activeSession));
+      when(
+        () => sessionRepository.getActiveSession(task.id),
+      ).thenAnswer((_) async => Right(activeSession));
 
-      when(() => sessionRepository.endSession(any()))
-          .thenAnswer((_) async => const Left(failure));
+      when(
+        () => sessionRepository.endSession(any()),
+      ).thenAnswer((_) async => const Left(failure));
 
       final result = await completeTask(task);
 
-      expect(
-        result,
-        const Left<Failure, Task>(failure),
-      );
+      expect(result, const Left<Failure, Task>(failure));
 
-      verify(
-        () => sessionRepository.getActiveSession(task.id),
-      ).called(1);
-      verify(
-        () => sessionRepository.endSession(any()),
-      ).called(1);
-      verifyNever(
-        () => taskRepository.updateTask(any()),
-      );
+      verify(() => sessionRepository.getActiveSession(task.id)).called(1);
+      verify(() => sessionRepository.endSession(any())).called(1);
+      verifyNever(() => taskRepository.updateTask(any()));
     });
 
     test('propagates task update failure', () async {
@@ -440,39 +373,28 @@ void main() {
         plannedEnd: DateTime(2026, 1, 12, 15),
       );
 
-      const failure = DatabaseFailure(
-        'Failed to update task.',
-      );
+      const failure = DatabaseFailure('Failed to update task.');
 
-      when(() => sessionRepository.getActiveSession(task.id))
-          .thenAnswer((_) async => const Right(null));
+      when(
+        () => sessionRepository.getActiveSession(task.id),
+      ).thenAnswer((_) async => const Right(null));
 
-      when(() => calculateActualDuration(task.id)).thenAnswer(
-        (_) async => const Right(Duration(minutes: 30)),
-      );
+      when(
+        () => calculateActualDuration(task.id),
+      ).thenAnswer((_) async => const Right(Duration(minutes: 30)));
 
-      when(() => taskRepository.updateTask(any()))
-          .thenAnswer((_) async => const Left(failure));
+      when(
+        () => taskRepository.updateTask(any()),
+      ).thenAnswer((_) async => const Left(failure));
 
       final result = await completeTask(task);
 
-      expect(
-        result,
-        const Left<Failure, Task>(failure),
-      );
+      expect(result, const Left<Failure, Task>(failure));
 
-      verify(
-        () => sessionRepository.getActiveSession(task.id),
-      ).called(1);
-      verifyNever(
-        () => sessionRepository.endSession(any()),
-      );
-      verify(
-        () => calculateActualDuration(task.id),
-      ).called(1);
-      verify(
-        () => taskRepository.updateTask(any()),
-      ).called(1);
+      verify(() => sessionRepository.getActiveSession(task.id)).called(1);
+      verifyNever(() => sessionRepository.endSession(any()));
+      verify(() => calculateActualDuration(task.id)).called(1);
+      verify(() => taskRepository.updateTask(any())).called(1);
     });
 
     test(
@@ -492,55 +414,50 @@ void main() {
           startedAt: DateTime(2026, 1, 1, 14),
         );
 
-        when(() => sessionRepository.getActiveSession(task.id)).thenAnswer(
-          (_) async => Right(session),
-        );
+        when(
+          () => sessionRepository.getActiveSession(task.id),
+        ).thenAnswer((_) async => Right(session));
 
-        when(() => sessionRepository.endSession(any())).thenAnswer(
-          (invocation) async {
-            return Right(
-              invocation.positionalArguments.first as TaskExecutionSession,
-            );
-          },
-        );
+        when(() => sessionRepository.endSession(any())).thenAnswer((
+          invocation,
+        ) async {
+          return Right(
+            invocation.positionalArguments.first as TaskExecutionSession,
+          );
+        });
 
-        when(() => calculateActualDuration(task.id)).thenAnswer(
-          (_) async => const Right(Duration(minutes: 90)),
-        );
+        when(
+          () => calculateActualDuration(task.id),
+        ).thenAnswer((_) async => const Right(Duration(minutes: 90)));
 
-        when(() => taskRepository.updateTask(any())).thenAnswer(
-          (invocation) async {
-            return Right(
-              invocation.positionalArguments.first as Task,
-            );
-          },
-        );
+        when(() => taskRepository.updateTask(any())).thenAnswer((
+          invocation,
+        ) async {
+          return Right(invocation.positionalArguments.first as Task);
+        });
 
-        when(() => historyRepository.createHistory(any())).thenAnswer(
-          (invocation) async {
-            return Right(
-              invocation.positionalArguments.first as ActivityHistory,
-            );
-          },
-        );
+        when(() => historyRepository.createHistory(any())).thenAnswer((
+          invocation,
+        ) async {
+          return Right(invocation.positionalArguments.first as ActivityHistory);
+        });
 
         final result = await completeTask(task);
 
         expect(result.isRight(), isTrue);
 
-        final captured = verify(
-          () => historyRepository.createHistory(captureAny()),
-        ).captured.single as ActivityHistory;
+        final captured =
+            verify(
+                  () => historyRepository.createHistory(captureAny()),
+                ).captured.single
+                as ActivityHistory;
 
         expect(captured.taskId, task.id);
         expect(captured.activityId, task.activityId);
         expect(captured.taskTitle, task.title);
         expect(captured.plannedStart, task.plannedStart);
         expect(captured.plannedEnd, task.plannedEnd);
-        expect(
-          captured.actualDuration,
-          const Duration(minutes: 90),
-        );
+        expect(captured.actualDuration, const Duration(minutes: 90));
         expect(captured.outcome, HistoryOutcome.completed);
         expect(captured.occurredAt, isNotNull);
         expect(captured.skipReason, isNull);

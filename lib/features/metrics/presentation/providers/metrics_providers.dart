@@ -4,38 +4,29 @@ import 'package:corelog/features/tasks/presentation/providers/task_providers.dar
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:corelog/features/metrics/domain/usecases/usecases.dart';
 
-final getProductivityMetricsProvider =
-    Provider<GetProductivityMetrics>((ref) {
-  return GetProductivityMetrics(
-    ref.watch(activityHistoryRepositoryProvider),
-  );
+final getProductivityMetricsProvider = Provider<GetProductivityMetrics>((ref) {
+  return GetProductivityMetrics(ref.watch(activityHistoryRepositoryProvider));
 });
 
 final productivityMetricsProvider = FutureProvider.autoDispose
-    .family<ProductivityMetrics, ({DateTime start, DateTime end})>(
-  (ref, period) async {
-    final getMetrics =
-        ref.watch(getProductivityMetricsProvider);
+    .family<ProductivityMetrics, ({DateTime start, DateTime end})>((
+      ref,
+      period,
+    ) async {
+      final getMetrics = ref.watch(getProductivityMetricsProvider);
 
-    final result = await getMetrics(
-      startDate: period.start,
-      endDate: period.end,
-    );
+      final result = await getMetrics(
+        startDate: period.start,
+        endDate: period.end,
+      );
 
-    return result.fold(
-      (failure) => throw failure,
-      (metrics) => metrics,
-    );
-  },
-);
+      return result.fold((failure) => throw failure, (metrics) => metrics);
+    });
 
 final metricsActivitiesProvider = FutureProvider.autoDispose((ref) async {
   final repository = ref.watch(activityRepositoryProvider);
 
   final result = await repository.getActivities();
 
-  return result.fold(
-    (failure) => throw failure,
-    (activities) => activities,
-  );
+  return result.fold((failure) => throw failure, (activities) => activities);
 });

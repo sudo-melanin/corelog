@@ -46,13 +46,9 @@ class TaskCardActions extends StatelessWidget {
   }
 
   Widget _buildPendingActions() {
-    final isScheduled =
-        task.plannedStart != null && task.plannedEnd != null;
+    final isScheduled = task.plannedStart != null && task.plannedEnd != null;
 
-    final isOverdue = TaskTiming.isOverdue(
-      task,
-      now: DateTime.now(),
-    );
+    final isOverdue = TaskTiming.isOverdue(task, now: DateTime.now());
 
     return Row(
       children: [
@@ -60,9 +56,7 @@ class TaskCardActions extends StatelessWidget {
           Expanded(
             child: OutlinedButton(
               onPressed: onStart,
-              child: Text(
-                isOverdue ? 'Start now' : 'Start',
-              ),
+              child: Text(isOverdue ? 'Start now' : 'Start'),
             ),
           )
         else
@@ -74,10 +68,7 @@ class TaskCardActions extends StatelessWidget {
           ),
         const SizedBox(width: AppSpacing.sm),
         Expanded(
-          child: OutlinedButton(
-            onPressed: onSkip,
-            child: const Text('Skip'),
-          ),
+          child: OutlinedButton(onPressed: onSkip, child: const Text('Skip')),
         ),
       ],
     );
@@ -87,10 +78,7 @@ class TaskCardActions extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: OutlinedButton(
-            onPressed: onPause,
-            child: const Text('Pause'),
-          ),
+          child: OutlinedButton(onPressed: onPause, child: const Text('Pause')),
         ),
         const SizedBox(width: AppSpacing.sm),
         Expanded(
@@ -126,10 +114,7 @@ class TaskCardActions extends StatelessWidget {
   Widget _buildCompletedActions() {
     return SizedBox(
       width: double.infinity,
-      child: OutlinedButton(
-        onPressed: onReopen,
-        child: const Text('Reopen'),
-      ),
+      child: OutlinedButton(onPressed: onReopen, child: const Text('Reopen')),
     );
   }
 }

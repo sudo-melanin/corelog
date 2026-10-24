@@ -19,6 +19,7 @@ class Task extends Equatable {
     this.skippedAt,
     this.skipReason,
     this.skipNote,
+    this.occurrenceId,
   });
 
   final int id;
@@ -35,6 +36,7 @@ class Task extends Equatable {
   final DateTime? skippedAt;
   final TaskSkipReason? skipReason;
   final String? skipNote;
+  final int? occurrenceId;
 
   @override
   List<Object?> get props => [
@@ -52,5 +54,6 @@ class Task extends Equatable {
     skippedAt,
     skipReason,
     skipNote,
+    occurrenceId,
   ];
 }

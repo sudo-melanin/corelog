@@ -3,10 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:corelog/core/theme/theme.dart';
 
 class DashboardCard extends StatelessWidget {
-  const DashboardCard({
-    required this.child,
-    super.key,
-  });
+  const DashboardCard({required this.child, super.key});
 
   final Widget child;
 
@@ -17,9 +14,7 @@ class DashboardCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(
-          color: AppColors.divider,
-        ),
+        border: Border.all(color: AppColors.divider),
       ),
       child: child,
     );

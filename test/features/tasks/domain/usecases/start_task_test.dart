@@ -32,11 +32,7 @@ void main() {
     );
 
     registerFallbackValue(
-      TaskExecutionSession(
-        id: 0,
-        taskId: 0,
-        startedAt: DateTime(2026),
-      ),
+      TaskExecutionSession(id: 0, taskId: 0, startedAt: DateTime(2026)),
     );
   });
 
@@ -50,9 +46,7 @@ void main() {
     );
   });
 
-  Task buildScheduledTask({
-    TaskStatus status = TaskStatus.pending,
-  }) {
+  Task buildScheduledTask({TaskStatus status = TaskStatus.pending}) {
     return Task(
       id: 1,
       activityId: 2,
@@ -68,14 +62,16 @@ void main() {
   }
 
   group('StartTask', () {
-    test('starts a scheduled pending task and creates an active session',
-        () async {
-      when(() => sessionRepository.getActiveSession(1)).thenAnswer(
-        (_) async => const Right(null),
-      );
+    test(
+      'starts a scheduled pending task and creates an active session',
+      () async {
+        when(
+          () => sessionRepository.getActiveSession(1),
+        ).thenAnswer((_) async => const Right(null));
 
-      when(() => sessionRepository.createSession(any())).thenAnswer(
-        (invocation) async {
+        when(() => sessionRepository.createSession(any())).thenAnswer((
+          invocation,
+        ) async {
           final session =
               invocation.positionalArguments.first as TaskExecutionSession;
 
@@ -86,32 +82,32 @@ void main() {
               startedAt: session.startedAt,
             ),
           );
-        },
-      );
+        });
 
-      when(() => taskRepository.updateTask(any())).thenAnswer(
-        (invocation) async {
+        when(() => taskRepository.updateTask(any())).thenAnswer((
+          invocation,
+        ) async {
           final task = invocation.positionalArguments.first as Task;
           return Right(task);
-        },
-      );
+        });
 
-      final result = await startTask(buildScheduledTask());
+        final result = await startTask(buildScheduledTask());
 
-      expect(result.isRight(), isTrue);
+        expect(result.isRight(), isTrue);
 
-      final updatedTask = result.getOrElse(
-        (failure) => throw StateError(failure.message),
-      );
+        final updatedTask = result.getOrElse(
+          (failure) => throw StateError(failure.message),
+        );
 
-      expect(updatedTask.status, TaskStatus.inProgress);
-      expect(updatedTask.plannedStart, DateTime(2026, 1, 1, 14));
-      expect(updatedTask.plannedEnd, DateTime(2026, 1, 1, 15));
+        expect(updatedTask.status, TaskStatus.inProgress);
+        expect(updatedTask.plannedStart, DateTime(2026, 1, 1, 14));
+        expect(updatedTask.plannedEnd, DateTime(2026, 1, 1, 15));
 
-      verify(() => sessionRepository.getActiveSession(1)).called(1);
-      verify(() => sessionRepository.createSession(any())).called(1);
-      verify(() => taskRepository.updateTask(any())).called(1);
-    });
+        verify(() => sessionRepository.getActiveSession(1)).called(1);
+        verify(() => sessionRepository.createSession(any())).called(1);
+        verify(() => taskRepository.updateTask(any())).called(1);
+      },
+    );
 
     test('rejects an unscheduled task', () async {
       final task = Task(
@@ -126,16 +122,10 @@ void main() {
 
       expect(result.isLeft(), isTrue);
 
-      result.match(
-        (failure) {
-          expect(failure, isA<ValidationFailure>());
-          expect(
-            failure.message,
-            'Only scheduled tasks can be started.',
-          );
-        },
-        (_) => fail('Expected validation failure.'),
-      );
+      result.match((failure) {
+        expect(failure, isA<ValidationFailure>());
+        expect(failure.message, 'Only scheduled tasks can be started.');
+      }, (_) => fail('Expected validation failure.'));
 
       verifyNever(() => sessionRepository.getActiveSession(any()));
       verifyNever(() => sessionRepository.createSession(any()));
@@ -149,16 +139,10 @@ void main() {
 
       expect(result.isLeft(), isTrue);
 
-      result.match(
-        (failure) {
-          expect(failure, isA<ValidationFailure>());
-          expect(
-            failure.message,
-            'Only pending tasks can be started.',
-          );
-        },
-        (_) => fail('Expected validation failure.'),
-      );
+      result.match((failure) {
+        expect(failure, isA<ValidationFailure>());
+        expect(failure.message, 'Only pending tasks can be started.');
+      }, (_) => fail('Expected validation failure.'));
 
       verifyNever(() => sessionRepository.getActiveSession(any()));
       verifyNever(() => sessionRepository.createSession(any()));
@@ -180,16 +164,10 @@ void main() {
 
       expect(result.isLeft(), isTrue);
 
-      result.match(
-        (failure) {
-          expect(failure, isA<ValidationFailure>());
-          expect(
-            failure.message,
-            'Task already has an active session.',
-          );
-        },
-        (_) => fail('Expected validation failure.'),
-      );
+      result.match((failure) {
+        expect(failure, isA<ValidationFailure>());
+        expect(failure.message, 'Task already has an active session.');
+      }, (_) => fail('Expected validation failure.'));
 
       verify(() => sessionRepository.getActiveSession(1)).called(1);
       verifyNever(() => sessionRepository.createSession(any()));
@@ -199,9 +177,9 @@ void main() {
     test('propagates active-session lookup failure', () async {
       const failure = DatabaseFailure('Unable to read execution session.');
 
-      when(() => sessionRepository.getActiveSession(1)).thenAnswer(
-        (_) async => const Left(failure),
-      );
+      when(
+        () => sessionRepository.getActiveSession(1),
+      ).thenAnswer((_) async => const Left(failure));
 
       final result = await startTask(buildScheduledTask());
 
@@ -215,13 +193,13 @@ void main() {
     test('propagates session creation failure', () async {
       const failure = DatabaseFailure('Unable to create execution session.');
 
-      when(() => sessionRepository.getActiveSession(1)).thenAnswer(
-        (_) async => const Right(null),
-      );
+      when(
+        () => sessionRepository.getActiveSession(1),
+      ).thenAnswer((_) async => const Right(null));
 
-      when(() => sessionRepository.createSession(any())).thenAnswer(
-        (_) async => const Left(failure),
-      );
+      when(
+        () => sessionRepository.createSession(any()),
+      ).thenAnswer((_) async => const Left(failure));
 
       final result = await startTask(buildScheduledTask());
 

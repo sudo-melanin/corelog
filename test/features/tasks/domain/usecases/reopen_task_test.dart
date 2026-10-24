@@ -75,10 +75,10 @@ void main() {
         completedAt: DateTime(2026, 1, 12, 15, 30),
       );
 
-      when(() => taskRepository.updateTask(any()))
-          .thenAnswer((invocation) async {
-        final reopenedTask =
-            invocation.positionalArguments.first as Task;
+      when(() => taskRepository.updateTask(any())).thenAnswer((
+        invocation,
+      ) async {
+        final reopenedTask = invocation.positionalArguments.first as Task;
 
         return Right(reopenedTask);
       });
@@ -97,33 +97,23 @@ void main() {
       expect(reopenedTask.plannedStart, task.plannedStart);
       expect(reopenedTask.plannedEnd, task.plannedEnd);
 
-      verify(
-        () => taskRepository.updateTask(any()),
-      ).called(1);
+      verify(() => taskRepository.updateTask(any())).called(1);
     });
 
     test('propagates task repository failure', () async {
-      final task = buildTask(
-        status: TaskStatus.completed,
-      );
+      final task = buildTask(status: TaskStatus.completed);
 
-      const failure = DatabaseFailure(
-        'Failed to reopen task.',
-      );
+      const failure = DatabaseFailure('Failed to reopen task.');
 
-      when(() => taskRepository.updateTask(any()))
-          .thenAnswer((_) async => const Left(failure));
+      when(
+        () => taskRepository.updateTask(any()),
+      ).thenAnswer((_) async => const Left(failure));
 
       final result = await reopenTask(task);
 
-      expect(
-        result,
-        const Left<Failure, Task>(failure),
-      );
+      expect(result, const Left<Failure, Task>(failure));
 
-      verify(
-        () => taskRepository.updateTask(any()),
-      ).called(1);
+      verify(() => taskRepository.updateTask(any())).called(1);
     });
   });
 }

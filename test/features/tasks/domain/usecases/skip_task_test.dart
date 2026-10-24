@@ -79,79 +79,65 @@ void main() {
   }
 
   group('SkipTask', () {
-    test(
-      'skips pending task and creates skipped history',
-      () async {
-        final task = buildTask(
-          activityId: 10,
-          title: 'Flutter development',
-          plannedStart: DateTime(2026, 1, 1, 14),
-          plannedEnd: DateTime(2026, 1, 1, 15),
-        );
-
-        when(() => taskRepository.updateTask(any()))
-            .thenAnswer((invocation) async {
-          return Right(
-            invocation.positionalArguments.first as Task,
-          );
-        });
-
-        when(() => historyRepository.createHistory(any()))
-            .thenAnswer((invocation) async {
-          return Right(
-            invocation.positionalArguments.first as ActivityHistory,
-          );
-        });
-
-        final result = await skipTask(
-          task: task,
-          reason: TaskSkipReason.higherPriorityCameUp,
-          note: 'Production issue came up.',
-        );
-
-        expect(result.isRight(), isTrue);
-
-        final skippedTask = result.getOrElse(
-          (_) => throw StateError('Expected skip to succeed.'),
-        );
-
-        expect(skippedTask.status, TaskStatus.skipped);
-        expect(skippedTask.skippedAt, isNotNull);
-        expect(
-          skippedTask.skipReason,
-          TaskSkipReason.higherPriorityCameUp,
-        );
-        expect(skippedTask.skipNote, 'Production issue came up.');
-
-        final captured = verify(
-          () => historyRepository.createHistory(captureAny()),
-        ).captured.single as ActivityHistory;
-
-        expect(captured.taskId, task.id);
-        expect(captured.activityId, task.activityId);
-        expect(captured.taskTitle, task.title);
-        expect(captured.plannedStart, task.plannedStart);
-        expect(captured.plannedEnd, task.plannedEnd);
-        expect(captured.outcome, HistoryOutcome.skipped);
-        expect(captured.occurredAt, skippedTask.skippedAt);
-        expect(captured.actualDuration, Duration.zero);
-        expect(
-          captured.skipReason,
-          TaskSkipReason.higherPriorityCameUp,
-        );
-        expect(captured.skipNote, 'Production issue came up.');
-      },
-    );
-
-    test('rejects in-progress task', () async {
+    test('skips pending task and creates skipped history', () async {
       final task = buildTask(
-        status: TaskStatus.inProgress,
+        activityId: 10,
+        title: 'Flutter development',
+        plannedStart: DateTime(2026, 1, 1, 14),
+        plannedEnd: DateTime(2026, 1, 1, 15),
       );
+
+      when(() => taskRepository.updateTask(any())).thenAnswer((
+        invocation,
+      ) async {
+        return Right(invocation.positionalArguments.first as Task);
+      });
+
+      when(() => historyRepository.createHistory(any())).thenAnswer((
+        invocation,
+      ) async {
+        return Right(invocation.positionalArguments.first as ActivityHistory);
+      });
 
       final result = await skipTask(
         task: task,
-        reason: TaskSkipReason.other,
+        reason: TaskSkipReason.higherPriorityCameUp,
+        note: 'Production issue came up.',
       );
+
+      expect(result.isRight(), isTrue);
+
+      final skippedTask = result.getOrElse(
+        (_) => throw StateError('Expected skip to succeed.'),
+      );
+
+      expect(skippedTask.status, TaskStatus.skipped);
+      expect(skippedTask.skippedAt, isNotNull);
+      expect(skippedTask.skipReason, TaskSkipReason.higherPriorityCameUp);
+      expect(skippedTask.skipNote, 'Production issue came up.');
+
+      final captured =
+          verify(
+                () => historyRepository.createHistory(captureAny()),
+              ).captured.single
+              as ActivityHistory;
+
+      expect(captured.taskId, task.id);
+      expect(captured.activityId, task.activityId);
+      expect(captured.taskTitle, task.title);
+      expect(captured.plannedStart, task.plannedStart);
+      expect(captured.plannedEnd, task.plannedEnd);
+      expect(captured.outcome, HistoryOutcome.skipped);
+      expect(captured.occurredAt, skippedTask.skippedAt);
+      expect(captured.actualDuration, Duration.zero);
+      expect(captured.skipReason, TaskSkipReason.higherPriorityCameUp);
+      expect(captured.skipNote, 'Production issue came up.');
+    });
+
+    test('rejects in-progress task', () async {
+      final task = buildTask(status: TaskStatus.inProgress);
+
+      final result = await skipTask(task: task, reason: TaskSkipReason.other);
 
       expect(result.isLeft(), isTrue);
 
@@ -160,14 +146,9 @@ void main() {
     });
 
     test('rejects paused task', () async {
-      final task = buildTask(
-        status: TaskStatus.paused,
-      );
+      final task = buildTask(status: TaskStatus.paused);
 
-      final result = await skipTask(
-        task: task,
-        reason: TaskSkipReason.other,
-      );
+      final result = await skipTask(task: task, reason: TaskSkipReason.other);
 
       expect(result.isLeft(), isTrue);
 
@@ -178,22 +159,18 @@ void main() {
     test('propagates task update failure', () async {
       final task = buildTask();
 
-      const failure = DatabaseFailure(
-        'Failed to update task.',
-      );
+      const failure = DatabaseFailure('Failed to update task.');
 
-      when(() => taskRepository.updateTask(any()))
-          .thenAnswer((_) async => const Left(failure));
+      when(
+        () => taskRepository.updateTask(any()),
+      ).thenAnswer((_) async => const Left(failure));
 
       final result = await skipTask(
         task: task,
         reason: TaskSkipReason.notEnoughTime,
       );
 
-      expect(
-        result,
-        const Left<Failure, Task>(failure),
-      );
+      expect(result, const Left<Failure, Task>(failure));
 
       verify(() => taskRepository.updateTask(any())).called(1);
       verifyNever(() => historyRepository.createHistory(any()));
@@ -202,29 +179,21 @@ void main() {
     test('propagates history creation failure', () async {
       final task = buildTask();
 
-      const failure = DatabaseFailure(
-        'Failed to create history.',
-      );
+      const failure = DatabaseFailure('Failed to create history.');
 
-      when(() => taskRepository.updateTask(any()))
-          .thenAnswer((invocation) async {
-        return Right(
-          invocation.positionalArguments.first as Task,
-        );
+      when(() => taskRepository.updateTask(any())).thenAnswer((
+        invocation,
+      ) async {
+        return Right(invocation.positionalArguments.first as Task);
       });
 
-      when(() => historyRepository.createHistory(any()))
-          .thenAnswer((_) async => const Left(failure));
+      when(
+        () => historyRepository.createHistory(any()),
+      ).thenAnswer((_) async => const Left(failure));
 
-      final result = await skipTask(
-        task: task,
-        reason: TaskSkipReason.other,
-      );
+      final result = await skipTask(task: task, reason: TaskSkipReason.other);
 
-      expect(
-        result,
-        const Left<Failure, Task>(failure),
-      );
+      expect(result, const Left<Failure, Task>(failure));
 
       verify(() => taskRepository.updateTask(any())).called(1);
       verify(() => historyRepository.createHistory(any())).called(1);

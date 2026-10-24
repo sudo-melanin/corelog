@@ -27,8 +27,7 @@ class ProductivityMetrics extends Equatable {
 
   final Map<TaskSkipReason, int> skipReasonBreakdown;
 
-  int get totalTerminalTaskCount =>
-      completedTaskCount + skippedTaskCount;
+  int get totalTerminalTaskCount => completedTaskCount + skippedTaskCount;
 
   double get completionRate {
     if (totalTerminalTaskCount == 0) {
@@ -40,13 +39,13 @@ class ProductivityMetrics extends Equatable {
 
   @override
   List<Object?> get props => [
-        startDate,
-        endDate,
-        completedTaskCount,
-        skippedTaskCount,
-        plannedDuration,
-        actualDuration,
-        activityBreakdown,
-        skipReasonBreakdown,
-      ];
+    startDate,
+    endDate,
+    completedTaskCount,
+    skippedTaskCount,
+    plannedDuration,
+    actualDuration,
+    activityBreakdown,
+    skipReasonBreakdown,
+  ];
 }

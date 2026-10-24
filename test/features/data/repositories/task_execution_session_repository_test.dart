@@ -34,69 +34,48 @@ void main() {
 
   group('createSession', () {
     test('creates an active execution session', () async {
-      final result = await repository.createSession(
-        buildSession(),
-      );
+      final result = await repository.createSession(buildSession());
 
-      result.match(
-        (failure) => fail(failure.message),
-        (session) {
-          expect(session.id, greaterThan(0));
-          expect(session.taskId, 1);
-          expect(
-            session.startedAt,
-            DateTime(2026, 1, 1, 14),
-          );
-          expect(session.endedAt, isNull);
-        },
-      );
+      result.match((failure) => fail(failure.message), (session) {
+        expect(session.id, greaterThan(0));
+        expect(session.taskId, 1);
+        expect(session.startedAt, DateTime(2026, 1, 1, 14));
+        expect(session.endedAt, isNull);
+      });
     });
   });
 
   group('getActiveSession', () {
     test('returns the active session for a task', () async {
-      await repository.createSession(
-        buildSession(),
-      );
+      await repository.createSession(buildSession());
 
       final result = await repository.getActiveSession(1);
 
-      result.match(
-        (failure) => fail(failure.message),
-        (session) {
-          expect(session, isNotNull);
-          expect(session!.taskId, 1);
-          expect(session.endedAt, isNull);
-        },
-      );
+      result.match((failure) => fail(failure.message), (session) {
+        expect(session, isNotNull);
+        expect(session!.taskId, 1);
+        expect(session.endedAt, isNull);
+      });
     });
 
     test('returns null when the task has no active session', () async {
       final result = await repository.getActiveSession(1);
 
-      result.match(
-        (failure) => fail(failure.message),
-        (session) {
-          expect(session, isNull);
-        },
-      );
+      result.match((failure) => fail(failure.message), (session) {
+        expect(session, isNull);
+      });
     });
 
     test('ignores ended sessions', () async {
       await repository.createSession(
-        buildSession(
-          endedAt: DateTime(2026, 1, 1, 14, 45),
-        ),
+        buildSession(endedAt: DateTime(2026, 1, 1, 14, 45)),
       );
 
       final result = await repository.getActiveSession(1);
 
-      result.match(
-        (failure) => fail(failure.message),
-        (session) {
-          expect(session, isNull);
-        },
-      );
+      result.match((failure) => fail(failure.message), (session) {
+        expect(session, isNull);
+      });
     });
   });
 
@@ -118,42 +97,30 @@ void main() {
 
       final result = await repository.getSessionsByTask(1);
 
-      result.match(
-        (failure) => fail(failure.message),
-        (sessions) {
-          expect(sessions, hasLength(2));
-          expect(sessions[0].taskId, 1);
-          expect(sessions[1].taskId, 1);
-        },
-      );
+      result.match((failure) => fail(failure.message), (sessions) {
+        expect(sessions, hasLength(2));
+        expect(sessions[0].taskId, 1);
+        expect(sessions[1].taskId, 1);
+      });
     });
 
     test('does not return sessions belonging to another task', () async {
-      await repository.createSession(
-        buildSession(taskId: 1),
-      );
+      await repository.createSession(buildSession(taskId: 1));
 
-      await repository.createSession(
-        buildSession(taskId: 2),
-      );
+      await repository.createSession(buildSession(taskId: 2));
 
       final result = await repository.getSessionsByTask(1);
 
-      result.match(
-        (failure) => fail(failure.message),
-        (sessions) {
-          expect(sessions, hasLength(1));
-          expect(sessions.single.taskId, 1);
-        },
-      );
+      result.match((failure) => fail(failure.message), (sessions) {
+        expect(sessions, hasLength(1));
+        expect(sessions.single.taskId, 1);
+      });
     });
   });
 
   group('endSession', () {
     test('sets endedAt and preserves the session history', () async {
-      final createdResult = await repository.createSession(
-        buildSession(),
-      );
+      final createdResult = await repository.createSession(buildSession());
 
       final createdSession = createdResult.getOrElse(
         (failure) => throw StateError(failure.message),
@@ -170,32 +137,23 @@ void main() {
         ),
       );
 
-      result.match(
-        (failure) => fail(failure.message),
-        (session) {
-          expect(session.id, createdSession.id);
-          expect(session.startedAt, createdSession.startedAt);
-          expect(session.endedAt, endedAt);
-        },
-      );
+      result.match((failure) => fail(failure.message), (session) {
+        expect(session.id, createdSession.id);
+        expect(session.startedAt, createdSession.startedAt);
+        expect(session.endedAt, endedAt);
+      });
 
       final historyResult = await repository.getSessionsByTask(1);
 
-      historyResult.match(
-        (failure) => fail(failure.message),
-        (sessions) {
-          expect(sessions, hasLength(1));
-          expect(sessions.single.endedAt, endedAt);
-        },
-      );
+      historyResult.match((failure) => fail(failure.message), (sessions) {
+        expect(sessions, hasLength(1));
+        expect(sessions.single.endedAt, endedAt);
+      });
     });
 
     test('returns failure when session does not exist', () async {
       final result = await repository.endSession(
-        buildSession(
-          id: 999,
-          endedAt: DateTime(2026, 1, 1, 14, 45),
-        ),
+        buildSession(id: 999, endedAt: DateTime(2026, 1, 1, 14, 45)),
       );
 
       expect(result.isLeft(), isTrue);

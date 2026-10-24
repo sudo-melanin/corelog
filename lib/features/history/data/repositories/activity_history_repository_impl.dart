@@ -48,9 +48,7 @@ class ActivityHistoryRepositoryImpl implements ActivityHistoryRepository {
   }
 
   @override
-  Future<Either<Failure, ActivityHistory?>> getHistoryById(
-    int id,
-  ) async {
+  Future<Either<Failure, ActivityHistory?>> getHistoryById(int id) async {
     try {
       final data = await (_database.select(
         _database.activityHistory,
@@ -73,9 +71,7 @@ class ActivityHistoryRepositoryImpl implements ActivityHistoryRepository {
     try {
       final data = await _database.select(_database.activityHistory).get();
 
-      return Right(
-        data.map(ActivityHistoryModel.fromData).toList(),
-      );
+      return Right(data.map(ActivityHistoryModel.fromData).toList());
     } on DriftWrappedException catch (error) {
       return Left(DatabaseFailure(error.message));
     } catch (error) {
@@ -90,13 +86,9 @@ class ActivityHistoryRepositoryImpl implements ActivityHistoryRepository {
     try {
       final data = await (_database.select(
         _database.activityHistory,
-      )..where(
-          (table) => table.activityId.equals(activityId),
-        )).get();
+      )..where((table) => table.activityId.equals(activityId))).get();
 
-      return Right(
-        data.map(ActivityHistoryModel.fromData).toList(),
-      );
+      return Right(data.map(ActivityHistoryModel.fromData).toList());
     } on DriftWrappedException catch (error) {
       return Left(DatabaseFailure(error.message));
     } catch (error) {
@@ -111,13 +103,9 @@ class ActivityHistoryRepositoryImpl implements ActivityHistoryRepository {
     try {
       final data = await (_database.select(
         _database.activityHistory,
-      )..where(
-          (table) => table.taskId.equals(taskId),
-        )).get();
+      )..where((table) => table.taskId.equals(taskId))).get();
 
-      return Right(
-        data.map(ActivityHistoryModel.fromData).toList(),
-      );
+      return Right(data.map(ActivityHistoryModel.fromData).toList());
     } on DriftWrappedException catch (error) {
       return Left(DatabaseFailure(error.message));
     } catch (error) {

@@ -1,4 +1,1 @@
-enum HistoryOutcome {
-  completed,
-  skipped,
-}
+enum HistoryOutcome { completed, skipped }

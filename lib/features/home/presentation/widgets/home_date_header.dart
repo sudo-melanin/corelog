@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 
 class HomeDateHeader extends StatelessWidget {
-  const HomeDateHeader({
-    super.key,
-  });
+  const HomeDateHeader({super.key});
 
   @override
   Widget build(BuildContext context) {

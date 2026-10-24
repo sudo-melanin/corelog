@@ -49,11 +49,8 @@ class GenerateHabitOccurrences {
           continue;
         }
 
-        final existingResult =
-            await _occurrenceRepository.getOccurrenceByHabitAndDate(
-          habit.id,
-          currentDate,
-        );
+        final existingResult = await _occurrenceRepository
+            .getOccurrenceByHabitAndDate(habit.id, currentDate);
 
         final existing = existingResult.fold(
           (failure) => returnLeftFailure(failure),
@@ -73,8 +70,9 @@ class GenerateHabitOccurrences {
             createdAt: DateTime.now(),
           );
 
-          final createResult =
-              await _occurrenceRepository.createOccurrence(occurrence);
+          final createResult = await _occurrenceRepository.createOccurrence(
+            occurrence,
+          );
 
           final created = createResult.fold(
             (failure) => returnLeftFailure(failure),

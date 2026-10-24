@@ -50,8 +50,7 @@ class TaskCard extends StatelessWidget {
           return AppColors.divider;
         }
 
-        if (task.plannedStart != null &&
-            task.plannedStart!.isAfter(now)) {
+        if (task.plannedStart != null && task.plannedStart!.isAfter(now)) {
           return AppColors.warning;
         }
 
@@ -70,9 +69,7 @@ class TaskCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(
-          color: _borderColor(),
-        ),
+        border: Border.all(color: _borderColor()),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

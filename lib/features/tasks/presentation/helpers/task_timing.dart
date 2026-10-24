@@ -5,10 +5,7 @@ import 'package:corelog/features/tasks/domain/entities/task_status.dart';
 class TaskTiming {
   const TaskTiming._();
 
-  static bool isOverdue(
-    Task task, {
-    required DateTime now,
-  }) {
+  static bool isOverdue(Task task, {required DateTime now}) {
     final plannedEnd = task.plannedEnd;
 
     if (plannedEnd == null) {
@@ -23,9 +20,7 @@ class TaskTiming {
     return now.isAfter(plannedEnd);
   }
 
-  static DateTime? actualStart(
-    List<TaskExecutionSession> sessions,
-  ) {
+  static DateTime? actualStart(List<TaskExecutionSession> sessions) {
     if (sessions.isEmpty) {
       return null;
     }
@@ -38,9 +33,7 @@ class TaskTiming {
         );
   }
 
-  static DateTime? latestPause(
-    List<TaskExecutionSession> sessions,
-  ) {
+  static DateTime? latestPause(List<TaskExecutionSession> sessions) {
     final endedSessions = sessions
         .where((session) => session.endedAt != null)
         .toList();
@@ -49,9 +42,7 @@ class TaskTiming {
       return null;
     }
 
-    endedSessions.sort(
-      (a, b) => a.endedAt!.compareTo(b.endedAt!),
-    );
+    endedSessions.sort((a, b) => a.endedAt!.compareTo(b.endedAt!));
 
     return endedSessions.last.endedAt;
   }
@@ -83,11 +74,7 @@ class TaskTiming {
   }) {
     final plannedEnd = task.plannedEnd;
 
-    if (plannedEnd == null ||
-        !isOverdue(
-          task,
-          now: now,
-        )) {
+    if (plannedEnd == null || !isOverdue(task, now: now)) {
       return null;
     }
 

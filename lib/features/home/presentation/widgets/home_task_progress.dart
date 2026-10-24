@@ -6,10 +6,7 @@ import 'package:corelog/features/home/domain/entities/home_dashboard.dart';
 import 'dashboard_card.dart';
 
 class HomeTaskProgress extends StatelessWidget {
-  const HomeTaskProgress({
-    required this.dashboard,
-    super.key,
-  });
+  const HomeTaskProgress({required this.dashboard, super.key});
 
   final HomeDashboard dashboard;
 
@@ -17,19 +14,16 @@ class HomeTaskProgress extends StatelessWidget {
   Widget build(BuildContext context) {
     final total = dashboard.totalTaskCount;
     final completed = dashboard.completedTaskCount;
+    final skipped = dashboard.skippedTaskCount;
+    final remaining = total - completed - skipped;
 
-    final progress = total == 0
-        ? 0.0
-        : (completed / total).clamp(0.0, 1.0);
+    final progress = total == 0 ? 0.0 : (completed / total).clamp(0.0, 1.0);
 
     return DashboardCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Task Progress',
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
+          Text('Task Progress', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: AppSpacing.md),
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
@@ -37,15 +31,15 @@ class HomeTaskProgress extends StatelessWidget {
               Text(
                 '$completed',
                 style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                      color: AppColors.primary,
-                      fontWeight: FontWeight.w700,
-                    ),
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
               const SizedBox(width: AppSpacing.xs),
               Padding(
                 padding: const EdgeInsets.only(bottom: 5),
                 child: Text(
-                  '/ $total completed',
+                  '/ $total tasks',
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
               ),
@@ -53,9 +47,9 @@ class HomeTaskProgress extends StatelessWidget {
               Text(
                 '${(progress * 100).round()}%',
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: AppColors.primary,
-                      fontWeight: FontWeight.w700,
-                    ),
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ],
           ),
@@ -66,10 +60,18 @@ class HomeTaskProgress extends StatelessWidget {
               value: progress,
               minHeight: 8,
               backgroundColor: AppColors.surface,
-              valueColor: const AlwaysStoppedAnimation(
-                AppColors.primary,
-              ),
+              valueColor: const AlwaysStoppedAnimation(AppColors.primary),
             ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Wrap(
+            spacing: AppSpacing.md,
+            runSpacing: AppSpacing.sm,
+            children: [
+              Text('Completed: $completed'),
+              Text('Skipped: $skipped'),
+              Text('Remaining: $remaining'),
+            ],
           ),
           if (total == 0) ...[
             const SizedBox(height: AppSpacing.sm),

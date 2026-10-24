@@ -32,11 +32,7 @@ void main() {
     );
 
     registerFallbackValue(
-      TaskExecutionSession(
-        id: 0,
-        taskId: 0,
-        startedAt: DateTime(2026),
-      ),
+      TaskExecutionSession(id: 0, taskId: 0, startedAt: DateTime(2026)),
     );
   });
 
@@ -50,9 +46,7 @@ void main() {
     );
   });
 
-  Task buildPausedTask({
-    TaskStatus status = TaskStatus.paused,
-  }) {
+  Task buildPausedTask({TaskStatus status = TaskStatus.paused}) {
     return Task(
       id: 1,
       activityId: 2,
@@ -69,31 +63,31 @@ void main() {
 
   group('ResumeTask', () {
     test('creates a new active session and resumes the task', () async {
-      when(() => sessionRepository.getActiveSession(1)).thenAnswer(
-        (_) async => const Right(null),
-      );
+      when(
+        () => sessionRepository.getActiveSession(1),
+      ).thenAnswer((_) async => const Right(null));
 
-      when(() => sessionRepository.createSession(any())).thenAnswer(
-        (invocation) async {
-          final session =
-              invocation.positionalArguments.first as TaskExecutionSession;
+      when(() => sessionRepository.createSession(any())).thenAnswer((
+        invocation,
+      ) async {
+        final session =
+            invocation.positionalArguments.first as TaskExecutionSession;
 
-          return Right(
-            TaskExecutionSession(
-              id: 20,
-              taskId: session.taskId,
-              startedAt: session.startedAt,
-            ),
-          );
-        },
-      );
+        return Right(
+          TaskExecutionSession(
+            id: 20,
+            taskId: session.taskId,
+            startedAt: session.startedAt,
+          ),
+        );
+      });
 
-      when(() => taskRepository.updateTask(any())).thenAnswer(
-        (invocation) async {
-          final task = invocation.positionalArguments.first as Task;
-          return Right(task);
-        },
-      );
+      when(() => taskRepository.updateTask(any())).thenAnswer((
+        invocation,
+      ) async {
+        final task = invocation.positionalArguments.first as Task;
+        return Right(task);
+      });
 
       final result = await resumeTask(buildPausedTask());
 
@@ -107,9 +101,11 @@ void main() {
       expect(updatedTask.plannedStart, DateTime(2026, 1, 1, 14));
       expect(updatedTask.plannedEnd, DateTime(2026, 1, 1, 15));
 
-      final captured = verify(
-        () => sessionRepository.createSession(captureAny()),
-      ).captured.single as TaskExecutionSession;
+      final captured =
+          verify(
+                () => sessionRepository.createSession(captureAny()),
+              ).captured.single
+              as TaskExecutionSession;
 
       expect(captured.id, 0);
       expect(captured.taskId, 1);
@@ -127,16 +123,10 @@ void main() {
 
       expect(result.isLeft(), isTrue);
 
-      result.match(
-        (failure) {
-          expect(failure, isA<ValidationFailure>());
-          expect(
-            failure.message,
-            'Only paused tasks can be resumed.',
-          );
-        },
-        (_) => fail('Expected validation failure.'),
-      );
+      result.match((failure) {
+        expect(failure, isA<ValidationFailure>());
+        expect(failure.message, 'Only paused tasks can be resumed.');
+      }, (_) => fail('Expected validation failure.'));
 
       verifyNever(() => sessionRepository.getActiveSession(any()));
       verifyNever(() => sessionRepository.createSession(any()));
@@ -158,16 +148,10 @@ void main() {
 
       expect(result.isLeft(), isTrue);
 
-      result.match(
-        (failure) {
-          expect(failure, isA<ValidationFailure>());
-          expect(
-            failure.message,
-            'Task already has an active session.',
-          );
-        },
-        (_) => fail('Expected validation failure.'),
-      );
+      result.match((failure) {
+        expect(failure, isA<ValidationFailure>());
+        expect(failure.message, 'Task already has an active session.');
+      }, (_) => fail('Expected validation failure.'));
 
       verify(() => sessionRepository.getActiveSession(1)).called(1);
       verifyNever(() => sessionRepository.createSession(any()));
@@ -175,13 +159,11 @@ void main() {
     });
 
     test('propagates active-session lookup failure', () async {
-      const failure = DatabaseFailure(
-        'Unable to read execution session.',
-      );
+      const failure = DatabaseFailure('Unable to read execution session.');
 
-      when(() => sessionRepository.getActiveSession(1)).thenAnswer(
-        (_) async => const Left(failure),
-      );
+      when(
+        () => sessionRepository.getActiveSession(1),
+      ).thenAnswer((_) async => const Left(failure));
 
       final result = await resumeTask(buildPausedTask());
 
@@ -193,17 +175,15 @@ void main() {
     });
 
     test('propagates session creation failure', () async {
-      const failure = DatabaseFailure(
-        'Unable to create execution session.',
-      );
+      const failure = DatabaseFailure('Unable to create execution session.');
 
-      when(() => sessionRepository.getActiveSession(1)).thenAnswer(
-        (_) async => const Right(null),
-      );
+      when(
+        () => sessionRepository.getActiveSession(1),
+      ).thenAnswer((_) async => const Right(null));
 
-      when(() => sessionRepository.createSession(any())).thenAnswer(
-        (_) async => const Left(failure),
-      );
+      when(
+        () => sessionRepository.createSession(any()),
+      ).thenAnswer((_) async => const Left(failure));
 
       final result = await resumeTask(buildPausedTask());
 
@@ -215,32 +195,30 @@ void main() {
     });
 
     test('propagates task update failure', () async {
-      const failure = DatabaseFailure(
-        'Unable to resume task.',
-      );
+      const failure = DatabaseFailure('Unable to resume task.');
 
-      when(() => sessionRepository.getActiveSession(1)).thenAnswer(
-        (_) async => const Right(null),
-      );
+      when(
+        () => sessionRepository.getActiveSession(1),
+      ).thenAnswer((_) async => const Right(null));
 
-      when(() => sessionRepository.createSession(any())).thenAnswer(
-        (invocation) async {
-          final session =
-              invocation.positionalArguments.first as TaskExecutionSession;
+      when(() => sessionRepository.createSession(any())).thenAnswer((
+        invocation,
+      ) async {
+        final session =
+            invocation.positionalArguments.first as TaskExecutionSession;
 
-          return Right(
-            TaskExecutionSession(
-              id: 20,
-              taskId: session.taskId,
-              startedAt: session.startedAt,
-            ),
-          );
-        },
-      );
+        return Right(
+          TaskExecutionSession(
+            id: 20,
+            taskId: session.taskId,
+            startedAt: session.startedAt,
+          ),
+        );
+      });
 
-      when(() => taskRepository.updateTask(any())).thenAnswer(
-        (_) async => const Left(failure),
-      );
+      when(
+        () => taskRepository.updateTask(any()),
+      ).thenAnswer((_) async => const Left(failure));
 
       final result = await resumeTask(buildPausedTask());
 

@@ -2,12 +2,8 @@ import 'package:corelog/core/theme/theme.dart';
 import 'package:corelog/features/tasks/domain/entities/task_status.dart';
 import 'package:flutter/material.dart';
 
-
 class TaskStatusChip extends StatelessWidget {
-  const TaskStatusChip({
-    required this.status,
-    super.key,
-  });
+  const TaskStatusChip({required this.status, super.key});
 
   final TaskStatus status;
 
@@ -30,10 +26,7 @@ class TaskStatusChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.sm),
         color: AppColors.surface,
       ),
-      child: Text(
-        label,
-        style: Theme.of(context).textTheme.labelMedium,
-      ),
+      child: Text(label, style: Theme.of(context).textTheme.labelMedium),
     );
   }
 }

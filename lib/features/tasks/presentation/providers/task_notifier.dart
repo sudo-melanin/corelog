@@ -1,3 +1,4 @@
+import 'package:corelog/features/activities/presentation/providers/activity_occurrence_notifier.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fpdart/fpdart.dart' hide Task;
 
@@ -73,11 +74,7 @@ class TaskNotifier extends AsyncNotifier<List<Task>> {
     String? note,
   }) {
     return _runMutation(
-      () => _skipTask(
-        task: task,
-        reason: reason,
-        note: note,
-      ),
+      () => _skipTask(task: task, reason: reason, note: note),
     );
   }
 
@@ -100,6 +97,7 @@ class TaskNotifier extends AsyncNotifier<List<Task>> {
         },
         (_) async {
           await refresh();
+          ref.invalidate(activityOccurrenceNotifierProvider);
           return true;
         },
       );

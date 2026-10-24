@@ -38,13 +38,19 @@ class GetHomeDashboard {
               !task.completedAt!.isBefore(startOfToday) &&
               task.completedAt!.isBefore(startOfTomorrow);
 
+          final skippedToday =
+              task.status == TaskStatus.skipped &&
+              task.skippedAt != null &&
+              !task.skippedAt!.isBefore(startOfToday) &&
+              task.skippedAt!.isBefore(startOfTomorrow);
+
           final scheduledToday =
               task.plannedStart != null &&
               task.plannedEnd != null &&
               task.plannedStart!.isBefore(startOfTomorrow) &&
               task.plannedEnd!.isAfter(startOfToday);
 
-          return completedToday || scheduledToday;
+          return completedToday || skippedToday || scheduledToday;
         }).toList();
 
         var plannedDuration = Duration.zero;
@@ -115,10 +121,14 @@ class GetHomeDashboard {
                 .where((task) => task.status == TaskStatus.completed)
                 .toList()
               ..sort((a, b) => b.completedAt!.compareTo(a.completedAt!));
+        final skippedTaskCount = todayTasks
+            .where((task) => task.status == TaskStatus.skipped)
+            .length;
 
         return Right(
           HomeDashboard(
             completedTaskCount: completedTasks.length,
+            skippedTaskCount: skippedTaskCount,
             totalTaskCount: todayTasks.length,
             plannedDuration: plannedDuration,
             actualDuration: actualDuration,

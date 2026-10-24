@@ -1,5 +1,7 @@
+import 'package:corelog/features/activities/domain/entities/activity_occurrence.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
 import 'package:fpdart/fpdart.dart' hide Task;
 
 import 'package:corelog/core/database/app_database.dart' as db;
@@ -19,6 +21,7 @@ class TaskRepositoryImpl implements TaskRepository {
       final model = TaskModel(
         id: task.id,
         activityId: task.activityId,
+        occurrenceId: task.occurrenceId,
         title: task.title,
         description: task.description,
         status: task.status,
@@ -30,7 +33,7 @@ class TaskRepositoryImpl implements TaskRepository {
         plannedEnd: task.plannedEnd,
         skippedAt: task.skippedAt,
         skipReason: task.skipReason,
-        skipNote: task.skipNote
+        skipNote: task.skipNote,
       );
 
       final id = await _database
@@ -41,6 +44,11 @@ class TaskRepositoryImpl implements TaskRepository {
         _database.tasks,
       )..where((table) => table.id.equals(id))).getSingle();
 
+      debugPrint(
+        'Created task: id=${data.id}, '
+        'activityId=${data.activityId}, '
+        'occurrenceId=${data.occurrenceId}',
+      );
       return Right(TaskModel.fromData(data));
     } on DriftWrappedException catch (error) {
       return Left(DatabaseFailure(error.message));
@@ -178,6 +186,92 @@ class TaskRepositoryImpl implements TaskRepository {
       }
 
       return const Right(unit);
+    } on DriftWrappedException catch (error) {
+      return Left(DatabaseFailure(error.message));
+    } on InvalidDataException catch (error) {
+      return Left(DatabaseFailure(error.message));
+    } on SqliteException catch (error) {
+      return Left(DatabaseFailure(error.message));
+    } catch (error) {
+      return Left(UnexpectedFailure(error.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, Task>> updateTaskAndOccurrence(
+    Task task, {
+    required ActivityOccurrenceStatus occurrenceStatus,
+  }) async {
+    final occurrenceId = task.occurrenceId;
+
+    if (occurrenceId == null) {
+      return const Left(
+        ValidationFailure('Task is not linked to an activity occurrence.'),
+      );
+    }
+
+    try {
+      return await _database.transaction(() async {
+        final occurrence =
+            await (_database.select(_database.activityOccurrences)..where(
+                  (row) =>
+                      row.id.equals(occurrenceId) &
+                      row.status.equals(ActivityOccurrenceStatus.pending.name),
+                ))
+                .getSingleOrNull();
+
+        if (occurrence == null) {
+          return const Left(
+            ValidationFailure(
+              'Linked activity occurrence was not found or is no longer pending.',
+            ),
+          );
+        }
+
+        final updatedTask =
+            await (_database.update(
+              _database.tasks,
+            )..where((row) => row.id.equals(task.id))).write(
+              db.TasksCompanion(
+                activityId: Value(task.activityId),
+                title: Value(task.title),
+                description: Value(task.description),
+                status: Value(task.status.name),
+                dueDate: Value(task.dueDate),
+                plannedStart: Value(task.plannedStart),
+                plannedEnd: Value(task.plannedEnd),
+                completedAt: Value(task.completedAt),
+                createdAt: Value(task.createdAt),
+                updatedAt: Value(task.updatedAt),
+                skippedAt: Value(task.skippedAt),
+                skipReason: Value(task.skipReason?.name),
+                skipNote: Value(task.skipNote),
+              ),
+            );
+
+        if (updatedTask == 0) {
+          return const Left(DatabaseFailure('Task not found.'));
+        }
+
+        await (_database.update(
+          _database.activityOccurrences,
+        )..where((row) => row.id.equals(occurrenceId))).write(
+          db.ActivityOccurrencesCompanion(
+            status: Value(occurrenceStatus.name),
+            completedAt: Value(
+              occurrenceStatus == ActivityOccurrenceStatus.completed
+                  ? task.completedAt
+                  : null,
+            ),
+          ),
+        );
+
+        final savedTask = await (_database.select(
+          _database.tasks,
+        )..where((row) => row.id.equals(task.id))).getSingle();
+
+        return Right(TaskModel.fromData(savedTask));
+      });
     } on DriftWrappedException catch (error) {
       return Left(DatabaseFailure(error.message));
     } on InvalidDataException catch (error) {

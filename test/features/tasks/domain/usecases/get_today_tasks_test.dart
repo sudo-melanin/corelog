@@ -63,13 +63,9 @@ void main() {
       plannedEnd: DateTime(2026, 9, 30, 15),
     );
 
-    when(() => repository.getTasks()).thenAnswer(
-      (_) async => Right([
-        todayTask,
-        yesterdayTask,
-        tomorrowTask,
-      ]),
-    );
+    when(
+      () => repository.getTasks(),
+    ).thenAnswer((_) async => Right([todayTask, yesterdayTask, tomorrowTask]));
 
     final result = await getTodayTasks(now);
 
@@ -91,9 +87,9 @@ void main() {
       plannedEnd: DateTime(2026, 9, 29, 1),
     );
 
-    when(() => repository.getTasks()).thenAnswer(
-      (_) async => Right([overnightTask]),
-    );
+    when(
+      () => repository.getTasks(),
+    ).thenAnswer((_) async => Right([overnightTask]));
 
     final result = await getTodayTasks(now);
 
@@ -115,9 +111,9 @@ void main() {
       plannedEnd: DateTime(2026, 9, 30, 1),
     );
 
-    when(() => repository.getTasks()).thenAnswer(
-      (_) async => Right([overnightTask]),
-    );
+    when(
+      () => repository.getTasks(),
+    ).thenAnswer((_) async => Right([overnightTask]));
 
     final result = await getTodayTasks(now);
 
@@ -131,54 +127,49 @@ void main() {
     expect(tasks.single.id, overnightTask.id);
   });
 
-  test('includes in-progress and paused tasks regardless of schedule', () async {
-    final inProgressTask = createTask(
-      id: 1,
-      title: 'In progress',
-      status: TaskStatus.inProgress,
-      plannedStart: DateTime(2026, 9, 28, 10),
-      plannedEnd: DateTime(2026, 9, 28, 11),
-    );
+  test(
+    'includes in-progress and paused tasks regardless of schedule',
+    () async {
+      final inProgressTask = createTask(
+        id: 1,
+        title: 'In progress',
+        status: TaskStatus.inProgress,
+        plannedStart: DateTime(2026, 9, 28, 10),
+        plannedEnd: DateTime(2026, 9, 28, 11),
+      );
 
-    final pausedTask = createTask(
-      id: 2,
-      title: 'Paused',
-      status: TaskStatus.paused,
-      plannedStart: DateTime(2026, 9, 28, 12),
-      plannedEnd: DateTime(2026, 9, 28, 13),
-    );
+      final pausedTask = createTask(
+        id: 2,
+        title: 'Paused',
+        status: TaskStatus.paused,
+        plannedStart: DateTime(2026, 9, 28, 12),
+        plannedEnd: DateTime(2026, 9, 28, 13),
+      );
 
-    when(() => repository.getTasks()).thenAnswer(
-      (_) async => Right([
-        inProgressTask,
-        pausedTask,
-      ]),
-    );
+      when(
+        () => repository.getTasks(),
+      ).thenAnswer((_) async => Right([inProgressTask, pausedTask]));
 
-    final result = await getTodayTasks(now);
+      final result = await getTodayTasks(now);
 
-    expect(result.isRight(), isTrue);
+      expect(result.isRight(), isTrue);
 
-    final tasks = result.getOrElse(
-      (_) => throw StateError('Expected task retrieval to succeed.'),
-    );
+      final tasks = result.getOrElse(
+        (_) => throw StateError('Expected task retrieval to succeed.'),
+      );
 
-    expect(tasks, hasLength(2));
-    expect(
-      tasks.map((task) => task.id),
-      containsAll([inProgressTask.id, pausedTask.id]),
-    );
-  });
+      expect(tasks, hasLength(2));
+      expect(
+        tasks.map((task) => task.id),
+        containsAll([inProgressTask.id, pausedTask.id]),
+      );
+    },
+  );
 
   test('includes unscheduled pending tasks', () async {
-    final task = createTask(
-      id: 1,
-      title: 'Unscheduled task',
-    );
+    final task = createTask(id: 1, title: 'Unscheduled task');
 
-    when(() => repository.getTasks()).thenAnswer(
-      (_) async => Right([task]),
-    );
+    when(() => repository.getTasks()).thenAnswer((_) async => Right([task]));
 
     final result = await getTodayTasks(now);
 
@@ -209,12 +200,9 @@ void main() {
       plannedEnd: DateTime(2026, 9, 29, 15),
     );
 
-    when(() => repository.getTasks()).thenAnswer(
-      (_) async => Right([
-        completedTask,
-        skippedTask,
-      ]),
-    );
+    when(
+      () => repository.getTasks(),
+    ).thenAnswer((_) async => Right([completedTask, skippedTask]));
 
     final result = await getTodayTasks(now);
 
@@ -230,9 +218,7 @@ void main() {
   test('propagates repository failure', () async {
     final failure = DatabaseFailure('Failed to load tasks.');
 
-    when(() => repository.getTasks()).thenAnswer(
-      (_) async => Left(failure),
-    );
+    when(() => repository.getTasks()).thenAnswer((_) async => Left(failure));
 
     final result = await getTodayTasks(now);
 

@@ -11,22 +11,20 @@ class CalculateTaskActualDuration {
   Future<Either<Failure, Duration>> call(int taskId) async {
     final result = await _repository.getSessionsByTask(taskId);
 
-    return result.map(
-      (sessions) {
-        var total = Duration.zero;
+    return result.map((sessions) {
+      var total = Duration.zero;
 
-        for (final session in sessions) {
-          final endedAt = session.endedAt;
+      for (final session in sessions) {
+        final endedAt = session.endedAt;
 
-          if (endedAt == null) {
-            continue;
-          }
-
-          total += endedAt.difference(session.startedAt);
+        if (endedAt == null) {
+          continue;
         }
 
-        return total;
-      },
-    );
+        total += endedAt.difference(session.startedAt);
+      }
+
+      return total;
+    });
   }
 }

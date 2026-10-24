@@ -7,10 +7,7 @@ import 'package:corelog/features/tasks/presentation/helpers/task_time_formatter.
 import 'dashboard_card.dart';
 
 class HomeActivityBreakdown extends StatelessWidget {
-  const HomeActivityBreakdown({
-    required this.dashboard,
-    super.key,
-  });
+  const HomeActivityBreakdown({required this.dashboard, super.key});
 
   final HomeDashboard dashboard;
 
@@ -31,16 +28,11 @@ class HomeActivityBreakdown extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Activity',
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
+          Text('Activity', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: AppSpacing.md),
           ...visibleActivities.map(
             (entry) => Padding(
-              padding: const EdgeInsets.only(
-                bottom: AppSpacing.md,
-              ),
+              padding: const EdgeInsets.only(bottom: AppSpacing.md),
               child: _buildActivity(
                 context,
                 name: entry.key,
@@ -68,9 +60,7 @@ class HomeActivityBreakdown extends StatelessWidget {
     final totalMinutes = totalDuration.inMinutes;
     final activityMinutes = duration.inMinutes;
 
-    final share = totalMinutes == 0
-        ? 0.0
-        : activityMinutes / totalMinutes;
+    final share = totalMinutes == 0 ? 0.0 : activityMinutes / totalMinutes;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -79,10 +69,7 @@ class HomeActivityBreakdown extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Flexible(
-              child: Text(
-                name,
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
+              child: Text(name, style: Theme.of(context).textTheme.bodyMedium),
             ),
             const SizedBox(width: AppSpacing.sm),
             Text(
@@ -98,9 +85,7 @@ class HomeActivityBreakdown extends StatelessWidget {
             value: share.clamp(0.0, 1.0),
             minHeight: 6,
             backgroundColor: AppColors.surface,
-            valueColor: const AlwaysStoppedAnimation(
-              AppColors.primary,
-            ),
+            valueColor: const AlwaysStoppedAnimation(AppColors.primary),
           ),
         ),
       ],

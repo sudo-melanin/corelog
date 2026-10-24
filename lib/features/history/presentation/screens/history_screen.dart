@@ -14,16 +14,10 @@ class HistoryScreen extends ConsumerWidget {
     final historyAsync = ref.watch(historyProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('History'),
-      ),
+      appBar: AppBar(title: const Text('History')),
       body: historyAsync.when(
-        loading: () => const Center(
-          child: CircularProgressIndicator(),
-        ),
-        error: (_, _) => const Center(
-          child: Text('Unable to load history.'),
-        ),
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (_, _) => const Center(child: Text('Unable to load history.')),
         data: (history) {
           if (history.isEmpty) {
             return Center(
@@ -32,7 +26,7 @@ class HistoryScreen extends ConsumerWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                   const Icon(
+                    const Icon(
                       Icons.history_rounded,
                       size: 48,
                       color: AppColors.textSecondary,
@@ -55,19 +49,14 @@ class HistoryScreen extends ConsumerWidget {
           }
 
           final sortedHistory = [...history]
-            ..sort(
-              (a, b) => b.occurredAt.compareTo(a.occurredAt),
-            );
+            ..sort((a, b) => b.occurredAt.compareTo(a.occurredAt));
 
           return ListView.separated(
             padding: const EdgeInsets.all(AppSpacing.lg),
             itemCount: sortedHistory.length,
-            separatorBuilder: (_, _) =>
-                const SizedBox(height: AppSpacing.sm),
+            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
             itemBuilder: (context, index) {
-              return _HistoryCard(
-                history: sortedHistory[index],
-              );
+              return _HistoryCard(history: sortedHistory[index]);
             },
           );
         },
@@ -77,24 +66,18 @@ class HistoryScreen extends ConsumerWidget {
 }
 
 class _HistoryCard extends StatelessWidget {
-  const _HistoryCard({
-    required this.history,
-  });
+  const _HistoryCard({required this.history});
 
   final ActivityHistory history;
 
   @override
   Widget build(BuildContext context) {
-    final isCompleted =
-        history.outcome == HistoryOutcome.completed;
+    final isCompleted = history.outcome == HistoryOutcome.completed;
 
     final isScheduled =
-        history.plannedStart != null &&
-        history.plannedEnd != null;
+        history.plannedStart != null && history.plannedEnd != null;
 
-    final accentColor = isCompleted
-        ? AppColors.success
-        : AppColors.warning;
+    final accentColor = isCompleted ? AppColors.success : AppColors.warning;
 
     final outcomeLabel = isCompleted ? 'Completed' : 'Skipped';
 
@@ -103,9 +86,7 @@ class _HistoryCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(
-          color: AppColors.divider,
-        ),
+        border: Border.all(color: AppColors.divider),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -121,9 +102,7 @@ class _HistoryCard extends StatelessWidget {
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
-                  isCompleted
-                      ? Icons.check_rounded
-                      : Icons.skip_next_rounded,
+                  isCompleted ? Icons.check_rounded : Icons.skip_next_rounded,
                   color: accentColor,
                   size: 20,
                 ),
@@ -149,23 +128,14 @@ class _HistoryCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.md),
-          _HistorySchedule(
-            history: history,
-            isScheduled: isScheduled,
-          ),
+          _HistorySchedule(history: history, isScheduled: isScheduled),
           if (isCompleted) ...[
             const SizedBox(height: AppSpacing.sm),
-            _HistoryDuration(
-              history: history,
-              isScheduled: isScheduled,
-            ),
+            _HistoryDuration(history: history, isScheduled: isScheduled),
           ],
           if (!isCompleted && history.skipReason != null) ...[
             const SizedBox(height: AppSpacing.md),
-            Text(
-              'Reason',
-              style: Theme.of(context).textTheme.labelMedium,
-            ),
+            Text('Reason', style: Theme.of(context).textTheme.labelMedium),
             const SizedBox(height: AppSpacing.xs),
             Text(
               _formatSkipReason(history.skipReason.toString()),
@@ -190,8 +160,8 @@ class _HistoryCard extends StatelessWidget {
     final hour = dateTime.hour == 0
         ? 12
         : dateTime.hour > 12
-            ? dateTime.hour - 12
-            : dateTime.hour;
+        ? dateTime.hour - 12
+        : dateTime.hour;
 
     final minute = dateTime.minute.toString().padLeft(2, '0');
     final period = dateTime.hour >= 12 ? 'PM' : 'AM';
@@ -209,17 +179,14 @@ class _HistoryCard extends StatelessWidget {
     );
 
     return formatted.trim().replaceFirst(
-          formatted.trim()[0],
-          formatted.trim()[0].toUpperCase(),
-        );
+      formatted.trim()[0],
+      formatted.trim()[0].toUpperCase(),
+    );
   }
 }
 
 class _HistorySchedule extends StatelessWidget {
-  const _HistorySchedule({
-    required this.history,
-    required this.isScheduled,
-  });
+  const _HistorySchedule({required this.history, required this.isScheduled});
 
   final ActivityHistory history;
   final bool isScheduled;
@@ -235,21 +202,14 @@ class _HistorySchedule extends StatelessWidget {
             color: AppColors.textSecondary,
           ),
           const SizedBox(width: AppSpacing.xs),
-          Text(
-            'Unscheduled',
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
+          Text('Unscheduled', style: Theme.of(context).textTheme.bodySmall),
         ],
       );
     }
 
     return Row(
       children: [
-        const Icon(
-          Icons.schedule_rounded,
-          size: 16,
-          color: AppColors.warning,
-        ),
+        const Icon(Icons.schedule_rounded, size: 16, color: AppColors.warning),
         const SizedBox(width: AppSpacing.xs),
         Text(
           '${_formatTime(history.plannedStart!)} → '
@@ -264,8 +224,8 @@ class _HistorySchedule extends StatelessWidget {
     final hour = dateTime.hour == 0
         ? 12
         : dateTime.hour > 12
-            ? dateTime.hour - 12
-            : dateTime.hour;
+        ? dateTime.hour - 12
+        : dateTime.hour;
 
     final minute = dateTime.minute.toString().padLeft(2, '0');
     final period = dateTime.hour >= 12 ? 'PM' : 'AM';
@@ -275,10 +235,7 @@ class _HistorySchedule extends StatelessWidget {
 }
 
 class _HistoryDuration extends StatelessWidget {
-  const _HistoryDuration({
-    required this.history,
-    required this.isScheduled,
-  });
+  const _HistoryDuration({required this.history, required this.isScheduled});
 
   final ActivityHistory history;
   final bool isScheduled;
@@ -290,15 +247,9 @@ class _HistoryDuration extends StatelessWidget {
     if (!isScheduled) {
       return Row(
         children: [
-          Text(
-            'Actual',
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
+          Text('Actual', style: Theme.of(context).textTheme.bodySmall),
           const Spacer(),
-          Text(
-            actual,
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
+          Text(actual, style: Theme.of(context).textTheme.bodyMedium),
         ],
       );
     }
@@ -314,10 +265,7 @@ class _HistoryDuration extends StatelessWidget {
           style: Theme.of(context).textTheme.bodySmall,
         ),
         const Spacer(),
-        Text(
-          'Actual $actual',
-          style: Theme.of(context).textTheme.bodyMedium,
-        ),
+        Text('Actual $actual', style: Theme.of(context).textTheme.bodyMedium),
       ],
     );
   }

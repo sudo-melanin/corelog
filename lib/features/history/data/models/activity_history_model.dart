@@ -20,9 +20,7 @@ class ActivityHistoryModel extends ActivityHistory {
     super.skipNote,
   });
 
-  factory ActivityHistoryModel.fromData(
-    db.ActivityHistoryData data,
-  ) {
+  factory ActivityHistoryModel.fromData(db.ActivityHistoryData data) {
     return ActivityHistoryModel(
       id: data.id,
       taskId: data.taskId,
@@ -32,9 +30,7 @@ class ActivityHistoryModel extends ActivityHistory {
       plannedEnd: data.plannedEnd,
       outcome: HistoryOutcome.values.byName(data.outcome),
       occurredAt: data.occurredAt,
-      actualDuration: Duration(
-        minutes: data.actualDurationMinutes,
-      ),
+      actualDuration: Duration(minutes: data.actualDurationMinutes),
       skipReason: data.skipReason == null
           ? null
           : TaskSkipReason.values.byName(data.skipReason!),

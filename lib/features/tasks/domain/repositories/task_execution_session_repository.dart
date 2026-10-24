@@ -8,9 +8,7 @@ abstract interface class TaskExecutionSessionRepository {
     TaskExecutionSession session,
   );
 
-  Future<Either<Failure, TaskExecutionSession?>> getActiveSession(
-    int taskId,
-  );
+  Future<Either<Failure, TaskExecutionSession?>> getActiveSession(int taskId);
 
   Future<Either<Failure, List<TaskExecutionSession>>> getSessionsByTask(
     int taskId,

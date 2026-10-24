@@ -7,34 +7,47 @@ import 'package:corelog/features/activities/presentation/providers/activity_prov
 import 'package:corelog/features/tasks/domain/entities/task.dart';
 import 'package:corelog/features/tasks/domain/entities/task_status.dart';
 import 'package:corelog/features/tasks/presentation/providers/providers.dart';
+import 'package:corelog/features/activities/domain/entities/activity_occurrence.dart';
 
-final createTaskActivitiesProvider =
-    FutureProvider.autoDispose<List<Activity>>((ref) async {
-  final repository = ref.watch(activityRepositoryProvider);
-  final result = await repository.getActivities();
+final createTaskActivitiesProvider = FutureProvider.autoDispose<List<Activity>>(
+  (ref) async {
+    final repository = ref.watch(activityRepositoryProvider);
+    final result = await repository.getActivities();
 
-  return result.fold(
-    (failure) => throw failure,
-    (activities) => activities.where((activity) => activity.isActive).toList(),
-  );
-});
+    return result.fold(
+      (failure) => throw failure,
+      (activities) =>
+          activities.where((activity) => activity.isActive).toList(),
+    );
+  },
+);
 
 Future<void> showCreateTaskDialog(
   BuildContext context,
-  WidgetRef ref,
-) async {
+  WidgetRef ref, {
+  Activity? initialActivity,
+  ActivityOccurrence? initialOccurrence,
+}) async {
   await showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (_) {
-      return const CreateTaskDialog();
-    },
+    builder: (_) => CreateTaskDialog(
+      initialActivity: initialActivity,
+      initialOccurrence: initialOccurrence,
+    ),
   );
 }
 
 class CreateTaskDialog extends ConsumerStatefulWidget {
-  const CreateTaskDialog({super.key});
+  const CreateTaskDialog({
+    this.initialActivity,
+    this.initialOccurrence,
+    super.key,
+  });
+
+  final Activity? initialActivity;
+  final ActivityOccurrence? initialOccurrence;
 
   @override
   ConsumerState<CreateTaskDialog> createState() => _CreateTaskDialogState();
@@ -48,6 +61,7 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
   bool _isScheduled = false;
   DateTime? _plannedStart;
   DateTime? _plannedEnd;
+  ActivityOccurrence? _selectedOccurrence;
 
   @override
   void initState() {
@@ -55,6 +69,8 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
 
     _titleController = TextEditingController();
     _descriptionController = TextEditingController();
+    _selectedActivity = widget.initialActivity;
+    _selectedOccurrence = widget.initialOccurrence;
   }
 
   @override
@@ -84,12 +100,11 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
   }
 
   Future<void> _selectEnd() async {
-    final initial = _plannedEnd ??
+    final initial =
+        _plannedEnd ??
         (_plannedStart?.add(const Duration(hours: 1)) ?? DateTime.now());
 
-    final selected = await _pickDateTime(
-      initialDateTime: initial,
-    );
+    final selected = await _pickDateTime(initialDateTime: initial);
 
     if (selected == null || !mounted) {
       return;
@@ -100,9 +115,7 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
     });
   }
 
-  Future<DateTime?> _pickDateTime({
-    required DateTime initialDateTime,
-  }) async {
+  Future<DateTime?> _pickDateTime({required DateTime initialDateTime}) async {
     final date = await showDatePicker(
       context: context,
       initialDate: initialDateTime,
@@ -123,13 +136,7 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
       return null;
     }
 
-    return DateTime(
-      date.year,
-      date.month,
-      date.day,
-      time.hour,
-      time.minute,
-    );
+    return DateTime(date.year, date.month, date.day, time.hour, time.minute);
   }
 
   Future<void> _createTask() async {
@@ -160,6 +167,7 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
       title: title,
       description: description.isEmpty ? null : description,
       activityId: _selectedActivity?.id,
+      occurrenceId: _selectedOccurrence?.id,
       status: TaskStatus.pending,
       plannedStart: _isScheduled ? _plannedStart : null,
       plannedEnd: _isScheduled ? _plannedEnd : null,
@@ -186,9 +194,7 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
   void _showMessage(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(message)),
-      );
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   String _formatDateTime(DateTime? value) {
@@ -246,16 +252,11 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
-              Text(
-                'Activity',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
+              Text('Activity', style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: AppSpacing.sm),
               activitiesAsync.when(
                 loading: () => const LinearProgressIndicator(),
-                error: (_, _) => const Text(
-                  'Could not load activities.',
-                ),
+                error: (_, _) => const Text('Could not load activities.'),
                 data: (activities) {
                   return DropdownButtonFormField<Activity?>(
                     initialValue: _selectedActivity,
@@ -284,10 +285,7 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
                 },
               ),
               const SizedBox(height: AppSpacing.lg),
-              Text(
-                'Schedule',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
+              Text('Schedule', style: Theme.of(context).textTheme.titleMedium),
               SwitchListTile.adaptive(
                 contentPadding: EdgeInsets.zero,
                 title: const Text('Schedule task'),

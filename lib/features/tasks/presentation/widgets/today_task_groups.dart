@@ -48,10 +48,7 @@ class TodayTaskGroups {
     );
   }
 
-  static List<Task> _nowTasks(
-    List<Task> tasks,
-    DateTime currentTime,
-  ) {
+  static List<Task> _nowTasks(List<Task> tasks, DateTime currentTime) {
     return tasks.where((task) {
       if (TaskTiming.isOverdue(task, now: currentTime)) {
         return false;
@@ -73,34 +70,20 @@ class TodayTaskGroups {
     }).toList();
   }
 
-  static List<Task> _overdueTasks(
-    List<Task> tasks,
-    DateTime currentTime,
-  ) {
+  static List<Task> _overdueTasks(List<Task> tasks, DateTime currentTime) {
     return tasks
-        .where(
-          (task) => TaskTiming.isOverdue(
-            task,
-            now: currentTime,
-          ),
-        )
+        .where((task) => TaskTiming.isOverdue(task, now: currentTime))
         .toList();
   }
 
-  static List<Task> _upNextTasks(
-    List<Task> tasks,
-    DateTime currentTime,
-  ) {
+  static List<Task> _upNextTasks(List<Task> tasks, DateTime currentTime) {
     return tasks.where((task) {
       final plannedStart = task.plannedStart;
 
       return task.status == TaskStatus.pending &&
           plannedStart != null &&
           plannedStart.isAfter(currentTime) &&
-          !TaskTiming.isOverdue(
-            task,
-            now: currentTime,
-          );
+          !TaskTiming.isOverdue(task, now: currentTime);
     }).toList();
   }
 

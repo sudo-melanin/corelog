@@ -11,9 +11,7 @@ class TaskExecutionSessionModel extends TaskExecutionSession {
     super.endedAt,
   });
 
-  factory TaskExecutionSessionModel.fromData(
-    db.TaskExecutionSession data,
-  ) {
+  factory TaskExecutionSessionModel.fromData(db.TaskExecutionSession data) {
     return TaskExecutionSessionModel(
       id: data.id,
       taskId: data.taskId,

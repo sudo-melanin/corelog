@@ -32,16 +32,16 @@ class ActivityHistory extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        taskId,
-        activityId,
-        taskTitle,
-        plannedStart,
-        plannedEnd,
-        outcome,
-        occurredAt,
-        actualDuration,
-        skipReason,
-        skipNote,
-      ];
+    id,
+    taskId,
+    activityId,
+    taskTitle,
+    plannedStart,
+    plannedEnd,
+    outcome,
+    occurredAt,
+    actualDuration,
+    skipReason,
+    skipNote,
+  ];
 }

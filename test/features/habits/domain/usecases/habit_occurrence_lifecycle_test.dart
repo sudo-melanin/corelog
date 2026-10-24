@@ -18,16 +18,16 @@ void main() {
   late SkipHabitOccurrence skipOccurrence;
 
   setUpAll(() {
-  registerFallbackValue(
-    HabitOccurrence(
-      id: 0,
-      habitId: 0,
-      scheduledDate: DateTime(2026),
-      status: HabitOccurrenceStatus.pending,
-      createdAt: DateTime(2026),
-    ),
-  );
-});
+    registerFallbackValue(
+      HabitOccurrence(
+        id: 0,
+        habitId: 0,
+        scheduledDate: DateTime(2026),
+        status: HabitOccurrenceStatus.pending,
+        createdAt: DateTime(2026),
+      ),
+    );
+  });
 
   setUp(() {
     repository = MockHabitOccurrenceRepository();
@@ -52,20 +52,18 @@ void main() {
     );
   }
 
-  
-
   group('CompleteHabitOccurrence', () {
     test('sets status to completed and records completedAt', () async {
       final occurrence = buildOccurrence();
 
-      when(() => repository.updateOccurrence(any())).thenAnswer(
-        (invocation) async {
-          final updatedOccurrence =
-              invocation.positionalArguments.first as HabitOccurrence;
+      when(() => repository.updateOccurrence(any())).thenAnswer((
+        invocation,
+      ) async {
+        final updatedOccurrence =
+            invocation.positionalArguments.first as HabitOccurrence;
 
-          return Right(updatedOccurrence);
-        },
-      );
+        return Right(updatedOccurrence);
+      });
 
       final result = await completeOccurrence(occurrence);
 
@@ -83,20 +81,15 @@ void main() {
     });
 
     test('propagates repository failure', () async {
-      const failure = DatabaseFailure(
-        'Unable to complete occurrence.',
-      );
+      const failure = DatabaseFailure('Unable to complete occurrence.');
 
-      when(() => repository.updateOccurrence(any())).thenAnswer(
-        (_) async => const Left(failure),
-      );
+      when(
+        () => repository.updateOccurrence(any()),
+      ).thenAnswer((_) async => const Left(failure));
 
       final result = await completeOccurrence(buildOccurrence());
 
-      expect(
-        result,
-        const Left<Failure, HabitOccurrence>(failure),
-      );
+      expect(result, const Left<Failure, HabitOccurrence>(failure));
 
       verify(() => repository.updateOccurrence(any())).called(1);
     });
@@ -109,14 +102,14 @@ void main() {
         completedAt: DateTime(2026, 1, 2, 10),
       );
 
-      when(() => repository.updateOccurrence(any())).thenAnswer(
-        (invocation) async {
-          final updatedOccurrence =
-              invocation.positionalArguments.first as HabitOccurrence;
+      when(() => repository.updateOccurrence(any())).thenAnswer((
+        invocation,
+      ) async {
+        final updatedOccurrence =
+            invocation.positionalArguments.first as HabitOccurrence;
 
-          return Right(updatedOccurrence);
-        },
-      );
+        return Right(updatedOccurrence);
+      });
 
       final result = await skipOccurrence(occurrence);
 
@@ -134,20 +127,15 @@ void main() {
     });
 
     test('propagates repository failure', () async {
-      const failure = DatabaseFailure(
-        'Unable to skip occurrence.',
-      );
+      const failure = DatabaseFailure('Unable to skip occurrence.');
 
-      when(() => repository.updateOccurrence(any())).thenAnswer(
-        (_) async => const Left(failure),
-      );
+      when(
+        () => repository.updateOccurrence(any()),
+      ).thenAnswer((_) async => const Left(failure));
 
       final result = await skipOccurrence(buildOccurrence());
 
-      expect(
-        result,
-        const Left<Failure, HabitOccurrence>(failure),
-      );
+      expect(result, const Left<Failure, HabitOccurrence>(failure));
 
       verify(() => repository.updateOccurrence(any())).called(1);
     });

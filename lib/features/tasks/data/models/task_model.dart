@@ -21,7 +21,7 @@ class TaskModel extends Task {
     super.skipNote,
     super.plannedStart,
     super.plannedEnd,
-
+    super.occurrenceId,
   });
 
   factory TaskModel.fromData(db.Task data) {
@@ -40,8 +40,9 @@ class TaskModel extends Task {
       skippedAt: data.skippedAt,
       skipNote: data.skipNote,
       skipReason: data.skipReason == null
-      ? null
-      : TaskSkipReason.values.byName(data.skipReason!),
+          ? null
+          : TaskSkipReason.values.byName(data.skipReason!),
+      occurrenceId: data.occurrenceId,
     );
   }
 
@@ -60,6 +61,7 @@ class TaskModel extends Task {
       skippedAt: Value(skippedAt),
       skipReason: Value(skipReason?.name),
       skipNote: Value(skipNote),
+      occurrenceId: Value(occurrenceId),
     );
   }
 }

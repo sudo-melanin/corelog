@@ -14,24 +14,19 @@ class TaskExecutionSession extends Equatable {
   final DateTime? endedAt;
 
   TaskExecutionSession copyWith({
-  int? id,
-  int? taskId,
-  DateTime? startedAt,
-  DateTime? endedAt,
-}) {
-  return TaskExecutionSession(
-    id: id ?? this.id,
-    taskId: taskId ?? this.taskId,
-    startedAt: startedAt ?? this.startedAt,
-    endedAt: endedAt ?? this.endedAt,
-  );
-}
+    int? id,
+    int? taskId,
+    DateTime? startedAt,
+    DateTime? endedAt,
+  }) {
+    return TaskExecutionSession(
+      id: id ?? this.id,
+      taskId: taskId ?? this.taskId,
+      startedAt: startedAt ?? this.startedAt,
+      endedAt: endedAt ?? this.endedAt,
+    );
+  }
 
   @override
-  List<Object?> get props => [
-        id,
-        taskId,
-        startedAt,
-        endedAt,
-      ];
+  List<Object?> get props => [id, taskId, startedAt, endedAt];
 }

@@ -1,3 +1,4 @@
+import 'package:corelog/features/activities/domain/entities/activity_occurrence.dart';
 import 'package:fpdart/fpdart.dart' hide Task;
 
 import 'package:corelog/core/error/error.dart';
@@ -25,9 +26,7 @@ class SkipTask {
   }) async {
     if (task.status != TaskStatus.pending) {
       return const Left(
-        ValidationFailure(
-          'Only pending tasks can be skipped.',
-        ),
+        ValidationFailure('Only pending tasks can be skipped.'),
       );
     }
 
@@ -36,6 +35,7 @@ class SkipTask {
     final skippedTask = Task(
       id: task.id,
       activityId: task.activityId,
+      occurrenceId: task.occurrenceId,
       title: task.title,
       description: task.description,
       status: TaskStatus.skipped,
@@ -50,9 +50,12 @@ class SkipTask {
       updatedAt: now,
     );
 
-    final taskResult = await taskRepository.updateTask(
-      skippedTask,
-    );
+    final taskResult = task.occurrenceId == null
+        ? await taskRepository.updateTask(skippedTask)
+        : await taskRepository.updateTaskAndOccurrence(
+            skippedTask,
+            occurrenceStatus: ActivityOccurrenceStatus.skipped,
+          );
 
     if (taskResult.isLeft()) {
       return taskResult;
@@ -76,10 +79,14 @@ class SkipTask {
       skipNote: updatedTask.skipNote,
     );
 
-    final historyResult = await historyRepository.createHistory(
-      history,
-    );
+    final historyResult = await historyRepository.createHistory(history);
 
-    return historyResult.map((_) => updatedTask);
+    return historyResult
+        .mapLeft(
+          (failure) => UnexpectedFailure(
+            'Task was skipped, but saving history failed: ${failure.message}',
+          ),
+        )
+        .map((_) => updatedTask);
   }
 }

@@ -9,9 +9,7 @@ void main() {
     final database = AppDatabase(NativeDatabase.memory());
 
     final container = ProviderContainer(
-      overrides: [
-        databaseProvider.overrideWithValue(database),
-      ],
+      overrides: [databaseProvider.overrideWithValue(database)],
     );
 
     addTearDown(() {

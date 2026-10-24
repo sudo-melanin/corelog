@@ -15,24 +15,15 @@ class MetricsScreen extends ConsumerWidget {
     final end = start.add(const Duration(days: 1));
 
     final metricsAsync = ref.watch(
-      productivityMetricsProvider(
-        (
-          start: start,
-          end: end,
-        ),
-      ),
+      productivityMetricsProvider((start: start, end: end)),
     );
 
     final activitiesAsync = ref.watch(metricsActivitiesProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Productivity'),
-      ),
+      appBar: AppBar(title: const Text('Productivity')),
       body: metricsAsync.when(
-        loading: () => const Center(
-          child: CircularProgressIndicator(),
-        ),
+        loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => Center(
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.lg),
@@ -47,8 +38,7 @@ class MetricsScreen extends ConsumerWidget {
           final activities = activitiesAsync.valueOrNull ?? [];
 
           final activityNames = {
-            for (final activity in activities)
-              activity.id: activity.name,
+            for (final activity in activities) activity.id: activity.name,
           };
 
           return ListView(
@@ -129,26 +119,24 @@ class _CompletionSummary extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(
-          color: AppColors.primary.withValues(alpha: 0.35),
-        ),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.35)),
       ),
       child: Column(
         children: [
           Text(
             'TODAY',
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: AppColors.primary,
-                  letterSpacing: 1.2,
-                ),
+              color: AppColors.primary,
+              letterSpacing: 1.2,
+            ),
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
             '$percentage%',
             style: Theme.of(context).textTheme.displayLarge?.copyWith(
-                  color: AppColors.primary,
-                  fontWeight: FontWeight.w700,
-                ),
+              color: AppColors.primary,
+              fontWeight: FontWeight.w700,
+            ),
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
@@ -165,11 +153,7 @@ class _CompletionSummary extends StatelessWidget {
                   valueColor: AppColors.success,
                 ),
               ),
-              Container(
-                width: 1,
-                height: 32,
-                color: AppColors.divider,
-              ),
+              Container(width: 1, height: 32, color: AppColors.divider),
               Expanded(
                 child: _CountLabel(
                   label: 'Skipped',
@@ -203,15 +187,12 @@ class _CountLabel extends StatelessWidget {
         Text(
           '$value',
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                color: valueColor,
-                fontWeight: FontWeight.w700,
-              ),
+            color: valueColor,
+            fontWeight: FontWeight.w700,
+          ),
         ),
         const SizedBox(height: AppSpacing.xs),
-        Text(
-          label,
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
+        Text(label, style: Theme.of(context).textTheme.bodySmall),
       ],
     );
   }
@@ -231,10 +212,7 @@ class _TimeSummary extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: _TimeCard(
-            label: 'Planned',
-            duration: plannedDuration,
-          ),
+          child: _TimeCard(label: 'Planned', duration: plannedDuration),
         ),
         const SizedBox(width: AppSpacing.sm),
         Expanded(
@@ -267,24 +245,19 @@ class _TimeCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(
-          color: AppColors.divider,
-        ),
+        border: Border.all(color: AppColors.divider),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            label,
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
+          Text(label, style: Theme.of(context).textTheme.bodySmall),
           const SizedBox(height: AppSpacing.xs),
           Text(
             _formatDuration(duration),
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  color: accentColor,
-                  fontWeight: FontWeight.w700,
-                ),
+              color: accentColor,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ],
       ),
@@ -293,9 +266,7 @@ class _TimeCard extends StatelessWidget {
 }
 
 class _SectionTitle extends StatelessWidget {
-  const _SectionTitle({
-    required this.title,
-  });
+  const _SectionTitle({required this.title});
 
   final String title;
 
@@ -303,17 +274,15 @@ class _SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       title,
-      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
+      style: Theme.of(
+        context,
+      ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
     );
   }
 }
 
 class _MetricsSection extends StatelessWidget {
-  const _MetricsSection({
-    required this.children,
-  });
+  const _MetricsSection({required this.children});
 
   final List<Widget> children;
 
@@ -323,22 +292,15 @@ class _MetricsSection extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(
-          color: AppColors.divider,
-        ),
+        border: Border.all(color: AppColors.divider),
       ),
-      child: Column(
-        children: children,
-      ),
+      child: Column(children: children),
     );
   }
 }
 
 class _ActivityMetricTile extends StatelessWidget {
-  const _ActivityMetricTile({
-    required this.name,
-    required this.duration,
-  });
+  const _ActivityMetricTile({required this.name, required this.duration});
 
   final String name;
   final Duration duration;
@@ -353,17 +315,14 @@ class _ActivityMetricTile extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text(
-              name,
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
+            child: Text(name, style: Theme.of(context).textTheme.bodyMedium),
           ),
           const SizedBox(width: AppSpacing.md),
           Text(
             _formatDuration(duration),
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
           ),
         ],
       ),
@@ -372,10 +331,7 @@ class _ActivityMetricTile extends StatelessWidget {
 }
 
 class _SkipReasonTile extends StatelessWidget {
-  const _SkipReasonTile({
-    required this.reason,
-    required this.count,
-  });
+  const _SkipReasonTile({required this.reason, required this.count});
 
   final String reason;
   final int count;
@@ -390,18 +346,15 @@ class _SkipReasonTile extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text(
-              reason,
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
+            child: Text(reason, style: Theme.of(context).textTheme.bodyMedium),
           ),
           const SizedBox(width: AppSpacing.md),
           Text(
             '$count',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: AppColors.warning,
-                  fontWeight: FontWeight.w600,
-                ),
+              color: AppColors.warning,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ],
       ),

@@ -51,12 +51,11 @@ class TaskExecutionSessionRepositoryImpl
     int taskId,
   ) async {
     try {
-      final data = await (_database.select(
-        _database.taskExecutionSessions,
-      )..where(
-          (table) =>
-              table.taskId.equals(taskId) & table.endedAt.isNull(),
-        )).getSingleOrNull();
+      final data =
+          await (_database.select(_database.taskExecutionSessions)..where(
+                (table) => table.taskId.equals(taskId) & table.endedAt.isNull(),
+              ))
+              .getSingleOrNull();
 
       if (data == null) {
         return const Right(null);
@@ -81,13 +80,9 @@ class TaskExecutionSessionRepositoryImpl
     try {
       final data = await (_database.select(
         _database.taskExecutionSessions,
-      )..where(
-          (table) => table.taskId.equals(taskId),
-        )).get();
+      )..where((table) => table.taskId.equals(taskId))).get();
 
-      return Right(
-        data.map(TaskExecutionSessionModel.fromData).toList(),
-      );
+      return Right(data.map(TaskExecutionSessionModel.fromData).toList());
     } on DriftWrappedException catch (error) {
       return Left(DatabaseFailure(error.message));
     } on InvalidDataException catch (error) {
@@ -104,29 +99,24 @@ class TaskExecutionSessionRepositoryImpl
     TaskExecutionSession session,
   ) async {
     try {
-      final updated = await (_database.update(
-        _database.taskExecutionSessions,
-      )..where(
-          (table) => table.id.equals(session.id),
-        )).write(
-        db.TaskExecutionSessionsCompanion(
-          taskId: Value(session.taskId),
-          startedAt: Value(session.startedAt),
-          endedAt: Value(session.endedAt),
-        ),
-      );
+      final updated =
+          await (_database.update(
+            _database.taskExecutionSessions,
+          )..where((table) => table.id.equals(session.id))).write(
+            db.TaskExecutionSessionsCompanion(
+              taskId: Value(session.taskId),
+              startedAt: Value(session.startedAt),
+              endedAt: Value(session.endedAt),
+            ),
+          );
 
       if (updated == 0) {
-        return const Left(
-          DatabaseFailure('Execution session not found.'),
-        );
+        return const Left(DatabaseFailure('Execution session not found.'));
       }
 
       final data = await (_database.select(
         _database.taskExecutionSessions,
-      )..where(
-          (table) => table.id.equals(session.id),
-        )).getSingle();
+      )..where((table) => table.id.equals(session.id))).getSingle();
 
       return Right(TaskExecutionSessionModel.fromData(data));
     } on DriftWrappedException catch (error) {

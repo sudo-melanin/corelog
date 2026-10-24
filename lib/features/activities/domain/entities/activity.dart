@@ -8,6 +8,9 @@ class Activity extends Equatable {
     required this.createdAt,
     required this.updatedAt,
     this.description,
+    this.weekdayMask,
+    this.targetTime,
+    this.targetDurationMinutes,
   });
 
   final int id;
@@ -16,14 +19,20 @@ class Activity extends Equatable {
   final bool isActive;
   final DateTime createdAt;
   final DateTime updatedAt;
+  final int? weekdayMask;
+  final DateTime? targetTime;
+  final int? targetDurationMinutes;
 
   @override
   List<Object?> get props => [
-        id,
-        name,
-        description,
-        isActive,
-        createdAt,
-        updatedAt,
-      ];
+    id,
+    name,
+    description,
+    isActive,
+    createdAt,
+    updatedAt,
+    weekdayMask,
+    targetTime,
+    targetDurationMinutes,
+  ];
 }

@@ -36,17 +36,14 @@ void main() {
 
       expect(result.isRight(), isTrue);
 
-      result.match(
-        (failure) => fail(failure.message),
-        (created) {
-          expect(created.id, isPositive);
-          expect(created.name, 'CoreLog');
-          expect(created.description, 'CoreLog development');
-          expect(created.status, ProjectStatus.active);
-          expect(created.createdAt, project.createdAt);
-          expect(created.updatedAt, project.updatedAt);
-        },
-      );
+      result.match((failure) => fail(failure.message), (created) {
+        expect(created.id, isPositive);
+        expect(created.name, 'CoreLog');
+        expect(created.description, 'CoreLog development');
+        expect(created.status, ProjectStatus.active);
+        expect(created.createdAt, project.createdAt);
+        expect(created.updatedAt, project.updatedAt);
+      });
 
       final rows = await database.select(database.projects).get();
 
@@ -57,7 +54,9 @@ void main() {
     test('getProjectById returns the project when it exists', () async {
       final now = DateTime.now();
 
-      final id = await database.into(database.projects).insert(
+      final id = await database
+          .into(database.projects)
+          .insert(
             db.ProjectsCompanion.insert(
               name: 'CoreLog',
               description: const Value('Development'),
@@ -71,19 +70,15 @@ void main() {
 
       expect(result.isRight(), isTrue);
 
-      result.match(
-        (failure) => fail(failure.message),
-        (project) {
-          expect(project, isNotNull);
-          expect(project!.id, id);
-          expect(project.name, 'CoreLog');
-          expect(project.status, ProjectStatus.active);
-        },
-      );
+      result.match((failure) => fail(failure.message), (project) {
+        expect(project, isNotNull);
+        expect(project!.id, id);
+        expect(project.name, 'CoreLog');
+        expect(project.status, ProjectStatus.active);
+      });
     });
 
-    test('getProjectById returns null when project does not exist',
-        () async {
+    test('getProjectById returns null when project does not exist', () async {
       final result = await repository.getProjectById(999);
 
       expect(result.isRight(), isTrue);
@@ -97,7 +92,9 @@ void main() {
     test('getProjects returns all projects', () async {
       final now = DateTime.now();
 
-      await database.into(database.projects).insert(
+      await database
+          .into(database.projects)
+          .insert(
             db.ProjectsCompanion.insert(
               name: 'CoreLog',
               status: const Value('active'),
@@ -106,7 +103,9 @@ void main() {
             ),
           );
 
-      await database.into(database.projects).insert(
+      await database
+          .into(database.projects)
+          .insert(
             db.ProjectsCompanion.insert(
               name: 'FitLink',
               status: const Value('completed'),
@@ -119,20 +118,19 @@ void main() {
 
       expect(result.isRight(), isTrue);
 
-      result.match(
-        (failure) => fail(failure.message),
-        (projects) {
-          expect(projects, hasLength(2));
-          expect(projects.map((project) => project.name), contains('CoreLog'));
-          expect(projects.map((project) => project.name), contains('FitLink'));
-        },
-      );
+      result.match((failure) => fail(failure.message), (projects) {
+        expect(projects, hasLength(2));
+        expect(projects.map((project) => project.name), contains('CoreLog'));
+        expect(projects.map((project) => project.name), contains('FitLink'));
+      });
     });
 
     test('updateProject updates and returns the project', () async {
       final now = DateTime(2026, 1, 1, 10);
 
-      final id = await database.into(database.projects).insert(
+      final id = await database
+          .into(database.projects)
+          .insert(
             db.ProjectsCompanion.insert(
               name: 'CoreLog',
               description: const Value('Original description'),
@@ -155,52 +153,50 @@ void main() {
 
       expect(result.isRight(), isTrue);
 
-      result.match(
-        (failure) => fail(failure.message),
-        (project) {
-          expect(project.id, id);
-          expect(project.name, 'CoreLog 2.0');
-          expect(project.description, 'Updated description');
-          expect(project.status, ProjectStatus.completed);
-          expect(project.updatedAt, updatedProject.updatedAt);
-        },
-      );
+      result.match((failure) => fail(failure.message), (project) {
+        expect(project.id, id);
+        expect(project.name, 'CoreLog 2.0');
+        expect(project.description, 'Updated description');
+        expect(project.status, ProjectStatus.completed);
+        expect(project.updatedAt, updatedProject.updatedAt);
+      });
 
-      final row = await (database.select(database.projects)
-            ..where((table) => table.id.equals(id)))
-          .getSingle();
+      final row = await (database.select(
+        database.projects,
+      )..where((table) => table.id.equals(id))).getSingle();
 
       expect(row.name, 'CoreLog 2.0');
       expect(row.status, 'completed');
     });
 
-    test('updateProject returns DatabaseFailure when project does not exist',
-        () async {
-      final project = Project(
-        id: 999,
-        name: 'Missing Project',
-        status: ProjectStatus.active,
-        createdAt: DateTime(2026, 1, 1),
-        updatedAt: DateTime(2026, 1, 1),
-      );
+    test(
+      'updateProject returns DatabaseFailure when project does not exist',
+      () async {
+        final project = Project(
+          id: 999,
+          name: 'Missing Project',
+          status: ProjectStatus.active,
+          createdAt: DateTime(2026, 1, 1),
+          updatedAt: DateTime(2026, 1, 1),
+        );
 
-      final result = await repository.updateProject(project);
+        final result = await repository.updateProject(project);
 
-      expect(result.isLeft(), isTrue);
+        expect(result.isLeft(), isTrue);
 
-      result.match(
-        (failure) {
+        result.match((failure) {
           expect(failure, isA<DatabaseFailure>());
           expect(failure.message, 'Project not found.');
-        },
-        (_) => fail('Expected a failure.'),
-      );
-    });
+        }, (_) => fail('Expected a failure.'));
+      },
+    );
 
     test('deleteProject removes the project', () async {
       final now = DateTime.now();
 
-      final id = await database.into(database.projects).insert(
+      final id = await database
+          .into(database.projects)
+          .insert(
             db.ProjectsCompanion.insert(
               name: 'CoreLog',
               status: const Value('active'),
@@ -218,19 +214,18 @@ void main() {
       expect(rows, isEmpty);
     });
 
-    test('deleteProject returns DatabaseFailure when project does not exist',
-        () async {
-      final result = await repository.deleteProject(999);
+    test(
+      'deleteProject returns DatabaseFailure when project does not exist',
+      () async {
+        final result = await repository.deleteProject(999);
 
-      expect(result.isLeft(), isTrue);
+        expect(result.isLeft(), isTrue);
 
-      result.match(
-        (failure) {
+        result.match((failure) {
           expect(failure, isA<DatabaseFailure>());
           expect(failure.message, 'Project not found.');
-        },
-        (_) => fail('Expected a failure.'),
-      );
-    });
+        }, (_) => fail('Expected a failure.'));
+      },
+    );
   });
 }

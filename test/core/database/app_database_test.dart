@@ -16,35 +16,38 @@ void main() {
   });
 
   test('database creates all tables successfully', () async {
-  final projects = await database.select(database.projects).get();
-  final tasks = await database.select(database.tasks).get();
-  final habits = await database.select(database.habits).get();
-  final habitOccurrences =
-      await database.select(database.habitOccurrences).get();
+    final projects = await database.select(database.projects).get();
+    final tasks = await database.select(database.tasks).get();
+    final habits = await database.select(database.habits).get();
+    final habitOccurrences = await database
+        .select(database.habitOccurrences)
+        .get();
 
-  expect(projects, isEmpty);
-  expect(tasks, isEmpty);
-  expect(habits, isEmpty);
-  expect(habitOccurrences, isEmpty);
-});
+    expect(projects, isEmpty);
+    expect(tasks, isEmpty);
+    expect(habits, isEmpty);
+    expect(habitOccurrences, isEmpty);
+  });
 
   test('project can be inserted and read back', () async {
-  final now = DateTime.now();
+    final now = DateTime.now();
 
-  await database.into(database.projects).insert(
-    ProjectsCompanion.insert(
-      name: 'CoreLog',
-      description: const Value('CoreLog development'),
-      createdAt: now,
-      updatedAt: now,
-    ),
-  );
+    await database
+        .into(database.projects)
+        .insert(
+          ProjectsCompanion.insert(
+            name: 'CoreLog',
+            description: const Value('CoreLog development'),
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
 
-  final projects = await database.select(database.projects).get();
+    final projects = await database.select(database.projects).get();
 
-  expect(projects, hasLength(1));
-  expect(projects.first.name, 'CoreLog');
-  expect(projects.first.description, 'CoreLog development');
-  expect(projects.first.status, 'active');
-});
+    expect(projects, hasLength(1));
+    expect(projects.first.name, 'CoreLog');
+    expect(projects.first.description, 'CoreLog development');
+    expect(projects.first.status, 'active');
+  });
 }

@@ -21,7 +21,8 @@ class HomeScreen extends ConsumerWidget {
             onPressed: () {
               context.push('/history');
             },
-            icon: const Icon(Icons.history_rounded),),
+            icon: const Icon(Icons.history_rounded),
+          ),
           IconButton(
             onPressed: () {
               context.push('/metrics');
@@ -29,15 +30,13 @@ class HomeScreen extends ConsumerWidget {
             icon: const Icon(Icons.insights_rounded),
             tooltip: 'Productivity',
           ),
-        ]
+        ],
       ),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.lg),
           child: dashboardAsync.when(
-            loading: () => const Center(
-              child: CircularProgressIndicator(),
-            ),
+            loading: () => const Center(child: CircularProgressIndicator()),
             error: (_, _) => _buildError(context, ref),
             data: (dashboard) => ListView(
               children: [
@@ -62,10 +61,7 @@ class HomeScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildError(
-    BuildContext context,
-    WidgetRef ref,
-  ) {
+  Widget _buildError(BuildContext context, WidgetRef ref) {
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,

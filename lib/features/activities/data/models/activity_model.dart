@@ -10,6 +10,9 @@ class ActivityModel extends Activity {
     required super.createdAt,
     required super.updatedAt,
     super.description,
+    super.weekdayMask,
+    super.targetTime,
+    super.targetDurationMinutes,
   });
 
   factory ActivityModel.fromData(db.Activity data) {
@@ -20,6 +23,9 @@ class ActivityModel extends Activity {
       isActive: data.isActive,
       createdAt: data.createdAt,
       updatedAt: data.updatedAt,
+      weekdayMask: data.weekdayMask,
+      targetTime: data.targetTime,
+      targetDurationMinutes: data.targetDurationMinutes,
     );
   }
 
@@ -31,6 +37,9 @@ class ActivityModel extends Activity {
       isActive: activity.isActive,
       createdAt: activity.createdAt,
       updatedAt: activity.updatedAt,
+      weekdayMask: activity.weekdayMask,
+      targetTime: activity.targetTime,
+      targetDurationMinutes: activity.targetDurationMinutes,
     );
   }
 
@@ -42,6 +51,9 @@ class ActivityModel extends Activity {
       isActive: Value(isActive),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
+      weekdayMask: Value(weekdayMask),
+      targetTime: Value(targetTime),
+      targetDurationMinutes: Value(targetDurationMinutes),
     );
   }
 
@@ -52,6 +64,9 @@ class ActivityModel extends Activity {
       isActive: Value(isActive),
       createdAt: createdAt,
       updatedAt: updatedAt,
+      weekdayMask: Value(weekdayMask),
+      targetTime: Value(targetTime),
+      targetDurationMinutes: Value(targetDurationMinutes),
     );
   }
 }

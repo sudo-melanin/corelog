@@ -16,9 +16,7 @@ class TaskCardActionHandlers {
     await _runMutation(
       context: context,
       ref: ref,
-      action: () => ref
-          .read(taskNotifierProvider.notifier)
-          .completeTask(task),
+      action: () => ref.read(taskNotifierProvider.notifier).completeTask(task),
       successMessage: 'Task completed.',
       failureMessage: 'Could not complete task.',
     );
@@ -33,9 +31,7 @@ class TaskCardActionHandlers {
       executionSessionTaskId: task.id,
       context: context,
       ref: ref,
-      action: () => ref
-          .read(taskNotifierProvider.notifier)
-          .startTask(task),
+      action: () => ref.read(taskNotifierProvider.notifier).startTask(task),
       successMessage: 'Task started.',
       failureMessage: 'Could not start task.',
     );
@@ -50,9 +46,7 @@ class TaskCardActionHandlers {
       executionSessionTaskId: task.id,
       context: context,
       ref: ref,
-      action: () => ref
-          .read(taskNotifierProvider.notifier)
-          .pauseTask(task),
+      action: () => ref.read(taskNotifierProvider.notifier).pauseTask(task),
       successMessage: 'Task paused.',
       failureMessage: 'Could not pause task.',
     );
@@ -67,9 +61,7 @@ class TaskCardActionHandlers {
       executionSessionTaskId: task.id,
       context: context,
       ref: ref,
-      action: () => ref
-          .read(taskNotifierProvider.notifier)
-          .resumeTask(task),
+      action: () => ref.read(taskNotifierProvider.notifier).resumeTask(task),
       successMessage: 'Task resumed.',
       failureMessage: 'Could not resume task.',
     );
@@ -91,11 +83,7 @@ class TaskCardActionHandlers {
       ref: ref,
       action: () => ref
           .read(taskNotifierProvider.notifier)
-          .skipTask(
-            task: task,
-            reason: result.reason,
-            note: result.note,
-          ),
+          .skipTask(task: task, reason: result.reason, note: result.note),
       successMessage: 'Task skipped.',
       failureMessage: 'Could not skip task.',
     );
@@ -118,9 +106,7 @@ class TaskCardActionHandlers {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text(
-            success ? 'Task reopened.' : 'Could not reopen task.',
-          ),
+          content: Text(success ? 'Task reopened.' : 'Could not reopen task.'),
         ),
       );
 
@@ -130,13 +116,13 @@ class TaskCardActionHandlers {
   }
 
   static Future<void> _runMutation({
-  required BuildContext context,
-  required WidgetRef ref,
-  required Future<bool> Function() action,
-  required String successMessage,
-  required String failureMessage,
-  int? executionSessionTaskId,
-}) async {
+    required BuildContext context,
+    required WidgetRef ref,
+    required Future<bool> Function() action,
+    required String successMessage,
+    required String failureMessage,
+    int? executionSessionTaskId,
+  }) async {
     final success = await action();
 
     if (!context.mounted) {
@@ -146,21 +132,15 @@ class TaskCardActionHandlers {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(
-          content: Text(
-            success ? successMessage : failureMessage,
-          ),
-        ),
+        SnackBar(content: Text(success ? successMessage : failureMessage)),
       );
 
     if (success) {
-  ref.invalidate(todayTasksProvider);
+      ref.invalidate(todayTasksProvider);
 
-  if (executionSessionTaskId != null) {
-    ref.invalidate(
-      taskExecutionSessionsProvider(executionSessionTaskId),
-    );
-  }
-}
+      if (executionSessionTaskId != null) {
+        ref.invalidate(taskExecutionSessionsProvider(executionSessionTaskId));
+      }
+    }
   }
 }

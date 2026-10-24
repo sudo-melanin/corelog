@@ -11,10 +11,7 @@ import 'package:corelog/features/tasks/presentation/helpers/task_timing.dart';
 import 'package:corelog/features/tasks/presentation/providers/providers.dart';
 
 class TaskCardTiming extends ConsumerStatefulWidget {
-  const TaskCardTiming({
-    required this.task,
-    super.key,
-  });
+  const TaskCardTiming({required this.task, super.key});
 
   final Task task;
 
@@ -63,18 +60,15 @@ class _TaskCardTimingState extends ConsumerState<TaskCardTiming> {
 
     _now = DateTime.now();
 
-    _timer = Timer.periodic(
-      const Duration(seconds: 1),
-      (_) {
-        if (!mounted) {
-          return;
-        }
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) {
+        return;
+      }
 
-        setState(() {
-          _now = DateTime.now();
-        });
-      },
-    );
+      setState(() {
+        _now = DateTime.now();
+      });
+    });
   }
 
   @override
@@ -82,15 +76,10 @@ class _TaskCardTimingState extends ConsumerState<TaskCardTiming> {
     final task = widget.task;
 
     if (task.plannedStart == null || task.plannedEnd == null) {
-      return Text(
-        'Unscheduled',
-        style: Theme.of(context).textTheme.bodySmall,
-      );
+      return Text('Unscheduled', style: Theme.of(context).textTheme.bodySmall);
     }
 
-    final sessionsAsync = ref.watch(
-      taskExecutionSessionsProvider(task.id),
-    );
+    final sessionsAsync = ref.watch(taskExecutionSessionsProvider(task.id));
 
     return sessionsAsync.when(
       loading: () => _buildPlannedSchedule(context),
@@ -117,16 +106,9 @@ class _TaskCardTimingState extends ConsumerState<TaskCardTiming> {
   }) {
     final task = widget.task;
 
-    final isOverdue = TaskTiming.isOverdue(
-      task,
-      now: _now,
-    );
+    final isOverdue = TaskTiming.isOverdue(task, now: _now);
 
-    final remaining = TaskTiming.remaining(
-      task,
-      now: _now,
-      pausedAt: pausedAt,
-    );
+    final remaining = TaskTiming.remaining(task, now: _now, pausedAt: pausedAt);
 
     final overdueDuration = TaskTiming.overdueDuration(
       task,
@@ -155,13 +137,13 @@ class _TaskCardTimingState extends ConsumerState<TaskCardTiming> {
           Text(
             timingText,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: isOverdue
-                      ? AppColors.error
-                      : task.status == TaskStatus.paused
-                          ? AppColors.warning
-                          : AppColors.success,
-                  fontWeight: FontWeight.w600,
-                ),
+              color: isOverdue
+                  ? AppColors.error
+                  : task.status == TaskStatus.paused
+                  ? AppColors.warning
+                  : AppColors.success,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ],
       );
@@ -180,9 +162,9 @@ class _TaskCardTimingState extends ConsumerState<TaskCardTiming> {
           Text(
             '${TaskTimeFormatter.duration(overdueDuration!)} overdue',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: AppColors.error,
-                  fontWeight: FontWeight.w600,
-                ),
+              color: AppColors.error,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ],
       );
@@ -202,11 +184,11 @@ class _TaskCardTimingState extends ConsumerState<TaskCardTiming> {
           Text(
             '${TaskTimeFormatter.duration(remaining!)} remaining',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: task.status == TaskStatus.paused
-                      ? AppColors.warning
-                      : AppColors.success,
-                  fontWeight: FontWeight.w600,
-                ),
+              color: task.status == TaskStatus.paused
+                  ? AppColors.warning
+                  : AppColors.success,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ],
       );

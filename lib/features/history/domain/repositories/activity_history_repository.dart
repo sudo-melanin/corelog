@@ -16,7 +16,5 @@ abstract interface class ActivityHistoryRepository {
     int activityId,
   );
 
-  Future<Either<Failure, List<ActivityHistory>>> getHistoryByTask(
-    int taskId,
-  );
+  Future<Either<Failure, List<ActivityHistory>>> getHistoryByTask(int taskId);
 }
