@@ -117,7 +117,13 @@ class ActivitiesScreen extends ConsumerWidget {
                           child: TodayActivityCard(
                             activity: item.activity,
                             occurrence: item.occurrence,
-                            streak: 0,
+                            streak:
+                                ref
+                                    .watch(
+                                      activityStreakProvider(item.activity.id),
+                                    )
+                                    .value ??
+                                0,
                             linkedTask: linkedTask,
                             onScheduleTask: tasks == null
                                 ? null

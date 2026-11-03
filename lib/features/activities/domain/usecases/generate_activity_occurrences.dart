@@ -1,3 +1,4 @@
+import 'package:corelog/features/activities/domain/entities/activity_schedule.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:corelog/core/core.dart' hide Activity, ActivityOccurrence;
 import 'package:corelog/features/activities/domain/entities/activity.dart';
@@ -33,14 +34,56 @@ class GenerateActivityOccurrences {
     var createdCount = 0;
 
     for (final activity in activities) {
-      final weekdayMask = activity.weekdayMask;
-
-      if (!activity.isActive || weekdayMask == null || weekdayMask == 0) {
+      if (!activity.isActive) {
         continue;
       }
 
+      final historyResult = await _activityRepository.getScheduleHistory(
+        activity.id,
+      );
+      final historyFailure = historyResult.getLeft().toNullable();
+
+      if (historyFailure != null) {
+        return Left(historyFailure);
+      }
+
+      final history = historyResult.getRight().toNullable() ?? [];
+
       for (var offset = 0; offset < days; offset++) {
         final date = firstDay.add(Duration(days: offset));
+
+        // Find the schedule that was effective on this calendar date.
+        ActivitySchedule? applicableSchedule;
+
+        for (final entry in history) {
+          final effectiveFrom = DateTime(
+            entry.effectiveFrom.year,
+            entry.effectiveFrom.month,
+            entry.effectiveFrom.day,
+          );
+
+          final effectiveUntil = entry.effectiveUntil == null
+              ? null
+              : DateTime(
+                  entry.effectiveUntil!.year,
+                  entry.effectiveUntil!.month,
+                  entry.effectiveUntil!.day,
+                );
+
+          if (!date.isBefore(effectiveFrom) &&
+              (effectiveUntil == null || !date.isAfter(effectiveUntil))) {
+            applicableSchedule = entry;
+            break;
+          }
+        }
+
+        // No recorded schedule means we must not infer one.
+        final weekdayMask = applicableSchedule?.weekdayMask;
+
+        if (weekdayMask == null || weekdayMask == 0) {
+          continue;
+        }
+
         final weekdayBit = 1 << (date.weekday - 1);
 
         if ((weekdayMask & weekdayBit) == 0) {

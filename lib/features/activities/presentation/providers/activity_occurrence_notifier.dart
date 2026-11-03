@@ -173,8 +173,14 @@ class ActivityOccurrenceNotifier
     return _runMutation(() => _completeOccurrence(occurrence));
   }
 
-  Future<bool> skipOccurrence(ActivityOccurrence occurrence) {
-    return _runMutation(() => _skipOccurrence(occurrence));
+  Future<bool> skipOccurrence(ActivityOccurrence occurrence) async {
+    final success = await _runMutation(() => _skipOccurrence(occurrence));
+
+    if (success) {
+      ref.invalidate(activityStreakProvider(occurrence.activityId));
+    }
+
+    return success;
   }
 
   Future<bool> _runMutation<T>(

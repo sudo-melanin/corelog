@@ -40,3 +40,21 @@ final skipActivityOccurrenceProvider = Provider<SkipActivityOccurrence>((ref) {
     ref.watch(activityOccurrenceRepositoryProvider),
   );
 });
+
+final getActivityStreakProvider = Provider<GetActivityStreak>((ref) {
+  return GetActivityStreak(
+    activityRepository: ref.watch(activityRepositoryProvider),
+    occurrenceRepository: ref.watch(activityOccurrenceRepositoryProvider),
+  );
+});
+
+final activityStreakProvider = FutureProvider.autoDispose.family<int, int>((
+  ref,
+  activityId,
+) async {
+  final result = await ref
+      .watch(getActivityStreakProvider)
+      .call(activityId: activityId);
+
+  return result.fold((_) => 0, (streak) => streak.currentStreak);
+});

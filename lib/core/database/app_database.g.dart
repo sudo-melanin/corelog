@@ -4309,6 +4309,389 @@ class ActivityHistoryCompanion extends UpdateCompanion<ActivityHistoryData> {
   }
 }
 
+class $ActivityScheduleHistoryTable extends ActivityScheduleHistory
+    with TableInfo<$ActivityScheduleHistoryTable, ActivityScheduleHistoryData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ActivityScheduleHistoryTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _activityIdMeta = const VerificationMeta(
+    'activityId',
+  );
+  @override
+  late final GeneratedColumn<int> activityId = GeneratedColumn<int>(
+    'activity_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _weekdayMaskMeta = const VerificationMeta(
+    'weekdayMask',
+  );
+  @override
+  late final GeneratedColumn<int> weekdayMask = GeneratedColumn<int>(
+    'weekday_mask',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _effectiveFromMeta = const VerificationMeta(
+    'effectiveFrom',
+  );
+  @override
+  late final GeneratedColumn<DateTime> effectiveFrom =
+      GeneratedColumn<DateTime>(
+        'effective_from',
+        aliasedName,
+        false,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _effectiveUntilMeta = const VerificationMeta(
+    'effectiveUntil',
+  );
+  @override
+  late final GeneratedColumn<DateTime> effectiveUntil =
+      GeneratedColumn<DateTime>(
+        'effective_until',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    activityId,
+    weekdayMask,
+    effectiveFrom,
+    effectiveUntil,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'activity_schedule_history';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ActivityScheduleHistoryData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('activity_id')) {
+      context.handle(
+        _activityIdMeta,
+        activityId.isAcceptableOrUnknown(data['activity_id']!, _activityIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_activityIdMeta);
+    }
+    if (data.containsKey('weekday_mask')) {
+      context.handle(
+        _weekdayMaskMeta,
+        weekdayMask.isAcceptableOrUnknown(
+          data['weekday_mask']!,
+          _weekdayMaskMeta,
+        ),
+      );
+    }
+    if (data.containsKey('effective_from')) {
+      context.handle(
+        _effectiveFromMeta,
+        effectiveFrom.isAcceptableOrUnknown(
+          data['effective_from']!,
+          _effectiveFromMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_effectiveFromMeta);
+    }
+    if (data.containsKey('effective_until')) {
+      context.handle(
+        _effectiveUntilMeta,
+        effectiveUntil.isAcceptableOrUnknown(
+          data['effective_until']!,
+          _effectiveUntilMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ActivityScheduleHistoryData map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ActivityScheduleHistoryData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      activityId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}activity_id'],
+      )!,
+      weekdayMask: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}weekday_mask'],
+      ),
+      effectiveFrom: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}effective_from'],
+      )!,
+      effectiveUntil: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}effective_until'],
+      ),
+    );
+  }
+
+  @override
+  $ActivityScheduleHistoryTable createAlias(String alias) {
+    return $ActivityScheduleHistoryTable(attachedDatabase, alias);
+  }
+}
+
+class ActivityScheduleHistoryData extends DataClass
+    implements Insertable<ActivityScheduleHistoryData> {
+  final int id;
+  final int activityId;
+  final int? weekdayMask;
+  final DateTime effectiveFrom;
+  final DateTime? effectiveUntil;
+  const ActivityScheduleHistoryData({
+    required this.id,
+    required this.activityId,
+    this.weekdayMask,
+    required this.effectiveFrom,
+    this.effectiveUntil,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['activity_id'] = Variable<int>(activityId);
+    if (!nullToAbsent || weekdayMask != null) {
+      map['weekday_mask'] = Variable<int>(weekdayMask);
+    }
+    map['effective_from'] = Variable<DateTime>(effectiveFrom);
+    if (!nullToAbsent || effectiveUntil != null) {
+      map['effective_until'] = Variable<DateTime>(effectiveUntil);
+    }
+    return map;
+  }
+
+  ActivityScheduleHistoryCompanion toCompanion(bool nullToAbsent) {
+    return ActivityScheduleHistoryCompanion(
+      id: Value(id),
+      activityId: Value(activityId),
+      weekdayMask: weekdayMask == null && nullToAbsent
+          ? const Value.absent()
+          : Value(weekdayMask),
+      effectiveFrom: Value(effectiveFrom),
+      effectiveUntil: effectiveUntil == null && nullToAbsent
+          ? const Value.absent()
+          : Value(effectiveUntil),
+    );
+  }
+
+  factory ActivityScheduleHistoryData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ActivityScheduleHistoryData(
+      id: serializer.fromJson<int>(json['id']),
+      activityId: serializer.fromJson<int>(json['activityId']),
+      weekdayMask: serializer.fromJson<int?>(json['weekdayMask']),
+      effectiveFrom: serializer.fromJson<DateTime>(json['effectiveFrom']),
+      effectiveUntil: serializer.fromJson<DateTime?>(json['effectiveUntil']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'activityId': serializer.toJson<int>(activityId),
+      'weekdayMask': serializer.toJson<int?>(weekdayMask),
+      'effectiveFrom': serializer.toJson<DateTime>(effectiveFrom),
+      'effectiveUntil': serializer.toJson<DateTime?>(effectiveUntil),
+    };
+  }
+
+  ActivityScheduleHistoryData copyWith({
+    int? id,
+    int? activityId,
+    Value<int?> weekdayMask = const Value.absent(),
+    DateTime? effectiveFrom,
+    Value<DateTime?> effectiveUntil = const Value.absent(),
+  }) => ActivityScheduleHistoryData(
+    id: id ?? this.id,
+    activityId: activityId ?? this.activityId,
+    weekdayMask: weekdayMask.present ? weekdayMask.value : this.weekdayMask,
+    effectiveFrom: effectiveFrom ?? this.effectiveFrom,
+    effectiveUntil: effectiveUntil.present
+        ? effectiveUntil.value
+        : this.effectiveUntil,
+  );
+  ActivityScheduleHistoryData copyWithCompanion(
+    ActivityScheduleHistoryCompanion data,
+  ) {
+    return ActivityScheduleHistoryData(
+      id: data.id.present ? data.id.value : this.id,
+      activityId: data.activityId.present
+          ? data.activityId.value
+          : this.activityId,
+      weekdayMask: data.weekdayMask.present
+          ? data.weekdayMask.value
+          : this.weekdayMask,
+      effectiveFrom: data.effectiveFrom.present
+          ? data.effectiveFrom.value
+          : this.effectiveFrom,
+      effectiveUntil: data.effectiveUntil.present
+          ? data.effectiveUntil.value
+          : this.effectiveUntil,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ActivityScheduleHistoryData(')
+          ..write('id: $id, ')
+          ..write('activityId: $activityId, ')
+          ..write('weekdayMask: $weekdayMask, ')
+          ..write('effectiveFrom: $effectiveFrom, ')
+          ..write('effectiveUntil: $effectiveUntil')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, activityId, weekdayMask, effectiveFrom, effectiveUntil);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ActivityScheduleHistoryData &&
+          other.id == this.id &&
+          other.activityId == this.activityId &&
+          other.weekdayMask == this.weekdayMask &&
+          other.effectiveFrom == this.effectiveFrom &&
+          other.effectiveUntil == this.effectiveUntil);
+}
+
+class ActivityScheduleHistoryCompanion
+    extends UpdateCompanion<ActivityScheduleHistoryData> {
+  final Value<int> id;
+  final Value<int> activityId;
+  final Value<int?> weekdayMask;
+  final Value<DateTime> effectiveFrom;
+  final Value<DateTime?> effectiveUntil;
+  const ActivityScheduleHistoryCompanion({
+    this.id = const Value.absent(),
+    this.activityId = const Value.absent(),
+    this.weekdayMask = const Value.absent(),
+    this.effectiveFrom = const Value.absent(),
+    this.effectiveUntil = const Value.absent(),
+  });
+  ActivityScheduleHistoryCompanion.insert({
+    this.id = const Value.absent(),
+    required int activityId,
+    this.weekdayMask = const Value.absent(),
+    required DateTime effectiveFrom,
+    this.effectiveUntil = const Value.absent(),
+  }) : activityId = Value(activityId),
+       effectiveFrom = Value(effectiveFrom);
+  static Insertable<ActivityScheduleHistoryData> custom({
+    Expression<int>? id,
+    Expression<int>? activityId,
+    Expression<int>? weekdayMask,
+    Expression<DateTime>? effectiveFrom,
+    Expression<DateTime>? effectiveUntil,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (activityId != null) 'activity_id': activityId,
+      if (weekdayMask != null) 'weekday_mask': weekdayMask,
+      if (effectiveFrom != null) 'effective_from': effectiveFrom,
+      if (effectiveUntil != null) 'effective_until': effectiveUntil,
+    });
+  }
+
+  ActivityScheduleHistoryCompanion copyWith({
+    Value<int>? id,
+    Value<int>? activityId,
+    Value<int?>? weekdayMask,
+    Value<DateTime>? effectiveFrom,
+    Value<DateTime?>? effectiveUntil,
+  }) {
+    return ActivityScheduleHistoryCompanion(
+      id: id ?? this.id,
+      activityId: activityId ?? this.activityId,
+      weekdayMask: weekdayMask ?? this.weekdayMask,
+      effectiveFrom: effectiveFrom ?? this.effectiveFrom,
+      effectiveUntil: effectiveUntil ?? this.effectiveUntil,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (activityId.present) {
+      map['activity_id'] = Variable<int>(activityId.value);
+    }
+    if (weekdayMask.present) {
+      map['weekday_mask'] = Variable<int>(weekdayMask.value);
+    }
+    if (effectiveFrom.present) {
+      map['effective_from'] = Variable<DateTime>(effectiveFrom.value);
+    }
+    if (effectiveUntil.present) {
+      map['effective_until'] = Variable<DateTime>(effectiveUntil.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ActivityScheduleHistoryCompanion(')
+          ..write('id: $id, ')
+          ..write('activityId: $activityId, ')
+          ..write('weekdayMask: $weekdayMask, ')
+          ..write('effectiveFrom: $effectiveFrom, ')
+          ..write('effectiveUntil: $effectiveUntil')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -4326,6 +4709,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ActivityHistoryTable activityHistory = $ActivityHistoryTable(
     this,
   );
+  late final $ActivityScheduleHistoryTable activityScheduleHistory =
+      $ActivityScheduleHistoryTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -4339,6 +4724,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     habitOccurrences,
     taskExecutionSessions,
     activityHistory,
+    activityScheduleHistory,
   ];
 }
 
@@ -7814,6 +8200,239 @@ typedef $$ActivityHistoryTableProcessedTableManager =
       ActivityHistoryData,
       PrefetchHooks Function()
     >;
+typedef $$ActivityScheduleHistoryTableCreateCompanionBuilder =
+    ActivityScheduleHistoryCompanion Function({
+      Value<int> id,
+      required int activityId,
+      Value<int?> weekdayMask,
+      required DateTime effectiveFrom,
+      Value<DateTime?> effectiveUntil,
+    });
+typedef $$ActivityScheduleHistoryTableUpdateCompanionBuilder =
+    ActivityScheduleHistoryCompanion Function({
+      Value<int> id,
+      Value<int> activityId,
+      Value<int?> weekdayMask,
+      Value<DateTime> effectiveFrom,
+      Value<DateTime?> effectiveUntil,
+    });
+
+class $$ActivityScheduleHistoryTableFilterComposer
+    extends Composer<_$AppDatabase, $ActivityScheduleHistoryTable> {
+  $$ActivityScheduleHistoryTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get activityId => $composableBuilder(
+    column: $table.activityId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get weekdayMask => $composableBuilder(
+    column: $table.weekdayMask,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get effectiveFrom => $composableBuilder(
+    column: $table.effectiveFrom,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get effectiveUntil => $composableBuilder(
+    column: $table.effectiveUntil,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ActivityScheduleHistoryTableOrderingComposer
+    extends Composer<_$AppDatabase, $ActivityScheduleHistoryTable> {
+  $$ActivityScheduleHistoryTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get activityId => $composableBuilder(
+    column: $table.activityId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get weekdayMask => $composableBuilder(
+    column: $table.weekdayMask,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get effectiveFrom => $composableBuilder(
+    column: $table.effectiveFrom,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get effectiveUntil => $composableBuilder(
+    column: $table.effectiveUntil,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ActivityScheduleHistoryTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ActivityScheduleHistoryTable> {
+  $$ActivityScheduleHistoryTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get activityId => $composableBuilder(
+    column: $table.activityId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get weekdayMask => $composableBuilder(
+    column: $table.weekdayMask,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get effectiveFrom => $composableBuilder(
+    column: $table.effectiveFrom,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get effectiveUntil => $composableBuilder(
+    column: $table.effectiveUntil,
+    builder: (column) => column,
+  );
+}
+
+class $$ActivityScheduleHistoryTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ActivityScheduleHistoryTable,
+          ActivityScheduleHistoryData,
+          $$ActivityScheduleHistoryTableFilterComposer,
+          $$ActivityScheduleHistoryTableOrderingComposer,
+          $$ActivityScheduleHistoryTableAnnotationComposer,
+          $$ActivityScheduleHistoryTableCreateCompanionBuilder,
+          $$ActivityScheduleHistoryTableUpdateCompanionBuilder,
+          (
+            ActivityScheduleHistoryData,
+            BaseReferences<
+              _$AppDatabase,
+              $ActivityScheduleHistoryTable,
+              ActivityScheduleHistoryData
+            >,
+          ),
+          ActivityScheduleHistoryData,
+          PrefetchHooks Function()
+        > {
+  $$ActivityScheduleHistoryTableTableManager(
+    _$AppDatabase db,
+    $ActivityScheduleHistoryTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ActivityScheduleHistoryTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$ActivityScheduleHistoryTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$ActivityScheduleHistoryTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> activityId = const Value.absent(),
+                Value<int?> weekdayMask = const Value.absent(),
+                Value<DateTime> effectiveFrom = const Value.absent(),
+                Value<DateTime?> effectiveUntil = const Value.absent(),
+              }) => ActivityScheduleHistoryCompanion(
+                id: id,
+                activityId: activityId,
+                weekdayMask: weekdayMask,
+                effectiveFrom: effectiveFrom,
+                effectiveUntil: effectiveUntil,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int activityId,
+                Value<int?> weekdayMask = const Value.absent(),
+                required DateTime effectiveFrom,
+                Value<DateTime?> effectiveUntil = const Value.absent(),
+              }) => ActivityScheduleHistoryCompanion.insert(
+                id: id,
+                activityId: activityId,
+                weekdayMask: weekdayMask,
+                effectiveFrom: effectiveFrom,
+                effectiveUntil: effectiveUntil,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $ActivityScheduleHistoryTable,
+                    ActivityScheduleHistoryData
+                  >(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $ActivityScheduleHistoryTable,
+                    ActivityScheduleHistoryData
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ActivityScheduleHistoryTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ActivityScheduleHistoryTable,
+      ActivityScheduleHistoryData,
+      $$ActivityScheduleHistoryTableFilterComposer,
+      $$ActivityScheduleHistoryTableOrderingComposer,
+      $$ActivityScheduleHistoryTableAnnotationComposer,
+      $$ActivityScheduleHistoryTableCreateCompanionBuilder,
+      $$ActivityScheduleHistoryTableUpdateCompanionBuilder,
+      (
+        ActivityScheduleHistoryData,
+        BaseReferences<
+          _$AppDatabase,
+          $ActivityScheduleHistoryTable,
+          ActivityScheduleHistoryData
+        >,
+      ),
+      ActivityScheduleHistoryData,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -7834,4 +8453,9 @@ class $AppDatabaseManager {
       $$TaskExecutionSessionsTableTableManager(_db, _db.taskExecutionSessions);
   $$ActivityHistoryTableTableManager get activityHistory =>
       $$ActivityHistoryTableTableManager(_db, _db.activityHistory);
+  $$ActivityScheduleHistoryTableTableManager get activityScheduleHistory =>
+      $$ActivityScheduleHistoryTableTableManager(
+        _db,
+        _db.activityScheduleHistory,
+      );
 }

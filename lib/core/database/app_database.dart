@@ -9,6 +9,7 @@ import 'tables/habits.dart';
 import 'tables/projects.dart';
 import 'tables/task_execution_sessions.dart';
 import 'tables/tasks.dart';
+import 'tables/activity_schedule_history.dart';
 
 part 'app_database.g.dart';
 
@@ -22,13 +23,14 @@ part 'app_database.g.dart';
     ActivityOccurrences,
     TaskExecutionSessions,
     ActivityHistory,
+    ActivityScheduleHistory,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 15;
+  int get schemaVersion => 16;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -234,6 +236,30 @@ class AppDatabase extends _$AppDatabase {
             ''');
 
         await customStatement('DROP TABLE habit_activity_migration');
+      }
+      if (from < 16) {
+        await m.createTable(activityScheduleHistory);
+
+        final now = DateTime.now();
+        final effectiveFrom = DateTime(now.year, now.month, now.day);
+
+        await customStatement(
+          '''
+    INSERT INTO activity_schedule_history (
+      activity_id,
+      weekday_mask,
+      effective_from,
+      effective_until
+    )
+    SELECT
+      id,
+      weekday_mask,
+      ?,
+      NULL
+    FROM activities
+    ''',
+          [Variable.withDateTime(effectiveFrom)],
+        );
       }
     },
   );
