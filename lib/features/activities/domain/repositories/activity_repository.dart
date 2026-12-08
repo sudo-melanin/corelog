@@ -16,6 +16,6 @@ abstract interface class ActivityRepository {
   Future<Either<Failure, Unit>> deleteActivity(int id);
 
   Future<Either<Failure, List<ActivitySchedule>>> getScheduleHistory(
-  int activityId,
-);
+    int activityId,
+  );
 }

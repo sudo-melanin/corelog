@@ -66,14 +66,14 @@ class TaskNotifier extends AsyncNotifier<List<Task>> {
   }
 
   Future<bool> completeTask(Task task) async {
-  final success = await _runMutation(() => _completeTask(task));
+    final success = await _runMutation(() => _completeTask(task));
 
-  if (success && task.activityId != null) {
-    ref.invalidate(activityStreakProvider(task.activityId!));
+    if (success && task.activityId != null) {
+      ref.invalidate(activityStreakProvider(task.activityId!));
+    }
+
+    return success;
   }
-
-  return success;
-}
 
   Future<bool> skipTask({
     required Task task,

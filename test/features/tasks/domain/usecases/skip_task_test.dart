@@ -176,27 +176,41 @@ void main() {
       verifyNever(() => historyRepository.createHistory(any()));
     });
 
-    test('propagates history creation failure', () async {
-      final task = buildTask();
+    test('returns an unexpected failure when history creation fails', () async {
+  final task = buildTask();
 
-      const failure = DatabaseFailure('Failed to create history.');
+  const failure = DatabaseFailure('Failed to create history.');
 
-      when(() => taskRepository.updateTask(any())).thenAnswer((
-        invocation,
-      ) async {
-        return Right(invocation.positionalArguments.first as Task);
-      });
+  when(() => taskRepository.updateTask(any())).thenAnswer((
+    invocation,
+  ) async {
+    return Right(invocation.positionalArguments.first as Task);
+  });
 
-      when(
-        () => historyRepository.createHistory(any()),
-      ).thenAnswer((_) async => const Left(failure));
+  when(
+    () => historyRepository.createHistory(any()),
+  ).thenAnswer((_) async => const Left(failure));
 
-      final result = await skipTask(task: task, reason: TaskSkipReason.other);
+  final result = await skipTask(
+    task: task,
+    reason: TaskSkipReason.other,
+  );
 
-      expect(result, const Left<Failure, Task>(failure));
+  expect(result.isLeft(), isTrue);
 
-      verify(() => taskRepository.updateTask(any())).called(1);
-      verify(() => historyRepository.createHistory(any())).called(1);
-    });
+result.match(
+  (failure) {
+    expect(failure, isA<UnexpectedFailure>());
+    expect(
+      failure.message,
+      'Task was skipped, but saving history failed: Failed to create history.',
+    );
+  },
+  (_) => fail('Expected an UnexpectedFailure.'),
+);
+
+  verify(() => taskRepository.updateTask(any())).called(1);
+  verify(() => historyRepository.createHistory(any())).called(1);
+});
   });
 }
